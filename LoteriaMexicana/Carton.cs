@@ -152,7 +152,7 @@ namespace LoteriaMexicana
                 if (ruta != null && File.Exists(ruta))
                 {
                     using (var img = Image.FromFile(ruta))
-                        btn.Image = new Bitmap(img, new Size(55, 55));
+                        btn.Image = new Bitmap(img, new Size(52, 55));
 
                     btn.ImageAlign = ContentAlignment.MiddleCenter;
                     btn.TextAlign = ContentAlignment.BottomCenter;

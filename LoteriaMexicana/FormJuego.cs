@@ -12,8 +12,8 @@ namespace LoteriaMexicana
         private GestorJuego _gestor;
         private JugadorHumano _humano;
         private List<JugadorBot> _bots;
-        private List<Carton> _cartones;      // hasta 6 tablas del humano
-        private Button[][,] _botonesCarton; // [tablaIdx][f,c]
+        private List<Carton> _cartones;
+        private Button[][,] _botonesCarton;
         private Carta _cartaActual;
         private System.Windows.Forms.Timer _timerGriton;
         private string _nombreJugador;
@@ -22,7 +22,8 @@ namespace LoteriaMexicana
         private bool _dobles;
         private int _numTablas;
         private bool _pausado;
-        private int _velocidad = 3000; // ms entre cartas
+        private int _velocidad = 3000;
+        private List<Carta> _historialCartas = new List<Carta>(); // ← solo UNA lista
         private readonly string _carpetaGuardados = "cartones_guardados";
 
         public FormJuego(string nombreJugador, List<ModoGanar> modos,
@@ -257,6 +258,8 @@ namespace LoteriaMexicana
             _cartaActual = _gestor.SiguienteCarta();
             MostrarCartaRevelada(_cartaActual);
             _cartones[0].ReproducirAudio(_cartaActual);
+            _historialCartas.Add(_cartaActual);
+            ActualizarHistorial();
 
             lblCartasRestantes.Text = $"Cartas restantes: {_gestor.CartasRestantes}";
             if (_gestor.CartasRestantes == 0)
@@ -270,6 +273,52 @@ namespace LoteriaMexicana
                 MostrarResultado(new List<Jugador> { botGanador }, false);
             }
             return true;
+        }
+
+        private void ActualizarHistorial()
+        {
+            flpHistorial.Controls.Clear();
+
+            foreach (var carta in _historialCartas)
+            {
+                var pic = new PictureBox();
+                pic.Size = new Size(35, 35);
+                pic.SizeMode = PictureBoxSizeMode.Zoom;
+                pic.BorderStyle = BorderStyle.FixedSingle;
+                pic.BackColor = Color.White;
+
+                // Buscar imagen de la carta
+                string dir = Path.Combine(Application.StartupPath, "imagenes");
+                string ruta = null;
+                if (Directory.Exists(dir))
+                {
+                    var c1 = Directory.GetFiles(dir, $"carta{carta.Id}.*");
+                    if (c1.Length > 0) ruta = c1[0];
+                    if (ruta == null)
+                    {
+                        var c2 = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
+                        if (c2.Length > 0) ruta = c2[0];
+                    }
+                }
+
+                if (ruta != null && File.Exists(ruta))
+                {
+                    using (var img = Image.FromFile(ruta))
+                        pic.Image = new Bitmap(img);
+                }
+
+                // Tooltip con el nombre
+                var tip = new ToolTip();
+                tip.SetToolTip(pic, carta.Nombre);
+
+                flpHistorial.Controls.Add(pic);
+                flpHistorial.Controls.SetChildIndex(pic, 0);
+            }
+
+            // Auto-scroll al último
+            if (flpHistorial.Controls.Count > 0)
+                flpHistorial.ScrollControlIntoView(
+                    flpHistorial.Controls[flpHistorial.Controls.Count - 1]);
         }
 
         // ── Pausar / Reanudar gritón ──────────────────────────────────────
@@ -553,6 +602,16 @@ namespace LoteriaMexicana
         }
 
         private void lblCartaActual_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void FormJuego_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void flowLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
 
         }

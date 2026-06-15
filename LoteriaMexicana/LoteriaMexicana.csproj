@@ -97,6 +97,13 @@
   <ItemGroup>
     <Compile Include="Carta.cs" />
     <Compile Include="Carton.cs" />
+    <Compile Include="ClienteLoteria.cs" />
+    <Compile Include="FormCambiarModo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormCambiarModo.Designer.cs">
+      <DependentUpon>FormCambiarModo.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormInicio.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -110,17 +117,30 @@
       <DependentUpon>FormJuego.cs</DependentUpon>
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+    <Compile Include="FormJuegoRed.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormJuegoRed.Designer.cs">
+      <DependentUpon>FormJuegoRed.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormResultado.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="FormResultado.Designer.cs">
       <DependentUpon>FormResultado.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormSala.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormSala.Designer.cs">
+      <DependentUpon>FormSala.cs</DependentUpon>
+    </Compile>
     <Compile Include="GestorJuego.cs" />
     <Compile Include="HistorialScore.cs" />
     <Compile Include="Jugador.cs" />
     <Compile Include="JugadorBot.cs" />
     <Compile Include="JugadorHumano.cs" />
+    <Compile Include="MensajeRed.cs" />
     <Compile Include="Microsoft\VisualBasic\Interaction.cs" />
     <Compile Include="ModoGanar.cs" />
     <Compile Include="Program.cs" />
@@ -130,15 +150,28 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="ServidorLoteria.cs" />
     <Compile Include="VerificadorGanador.cs" />
+    <Compile Include="WMPLib\IWMPControls.cs" />
+    <Compile Include="WMPLib\IWMPSettings.cs" />
+    <Compile Include="WMPLib\WindowsMediaPlayer.cs" />
+    <EmbeddedResource Include="FormCambiarModo.resx">
+      <DependentUpon>FormCambiarModo.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="FormInicio.resx">
       <DependentUpon>FormInicio.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormJuego.resx">
       <DependentUpon>FormJuego.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="FormJuegoRed.resx">
+      <DependentUpon>FormJuegoRed.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="FormResultado.resx">
       <DependentUpon>FormResultado.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormSala.resx">
+      <DependentUpon>FormSala.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -556,6 +589,17 @@
     <None Include="Resources\carta3.jpg" />
     <None Include="Resources\carta2.jpg" />
     <None Include="Resources\carta1.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <COMReference Include="WMPNSSCDS">
+      <Guid>{73C381A8-548C-49F8-8AD3-C845D12D3C22}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

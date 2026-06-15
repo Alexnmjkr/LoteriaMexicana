@@ -5,6 +5,9 @@
         CartonLleno,
         PrimeraLinea,
         CuatroEsquinas,
-        Cualquiera
+        Cualquiera,
+        DobleLinea,
+        Llena,
+        Linea
     }
 }

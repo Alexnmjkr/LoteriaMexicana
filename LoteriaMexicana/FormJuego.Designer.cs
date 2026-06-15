@@ -62,10 +62,15 @@
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.pictureBox2 = new System.Windows.Forms.PictureBox();
             this.pictureBox3 = new System.Windows.Forms.PictureBox();
+            this.flpHistorial = new System.Windows.Forms.FlowLayoutPanel();
+            this.pictureBox4 = new System.Windows.Forms.PictureBox();
+            this.pictureBox5 = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.picCartaActual)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).BeginInit();
             this.SuspendLayout();
             // 
             // lblCartaActual
@@ -73,7 +78,7 @@
             this.lblCartaActual.BackColor = System.Drawing.Color.Brown;
             this.lblCartaActual.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblCartaActual.ForeColor = System.Drawing.Color.Black;
-            this.lblCartaActual.Location = new System.Drawing.Point(29, 274);
+            this.lblCartaActual.Location = new System.Drawing.Point(33, 262);
             this.lblCartaActual.Name = "lblCartaActual";
             this.lblCartaActual.Size = new System.Drawing.Size(136, 26);
             this.lblCartaActual.TabIndex = 2;
@@ -91,7 +96,7 @@
             this.btnSiguienteCarta.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSiguienteCarta.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSiguienteCarta.ForeColor = System.Drawing.Color.Maroon;
-            this.btnSiguienteCarta.Location = new System.Drawing.Point(39, 347);
+            this.btnSiguienteCarta.Location = new System.Drawing.Point(43, 364);
             this.btnSiguienteCarta.Name = "btnSiguienteCarta";
             this.btnSiguienteCarta.Size = new System.Drawing.Size(115, 22);
             this.btnSiguienteCarta.TabIndex = 3;
@@ -107,7 +112,7 @@
             this.btnGane.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnGane.Font = new System.Drawing.Font("Segoe UI", 15.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnGane.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnGane.Location = new System.Drawing.Point(35, 380);
+            this.btnGane.Location = new System.Drawing.Point(1163, 298);
             this.btnGane.Name = "btnGane";
             this.btnGane.Size = new System.Drawing.Size(122, 48);
             this.btnGane.TabIndex = 4;
@@ -118,12 +123,13 @@
             // btnPausar
             // 
             this.btnPausar.BackColor = System.Drawing.Color.Sienna;
+            this.btnPausar.BackgroundImage = global::LoteriaMexicana.Properties.Resources.fondojuego;
             this.btnPausar.FlatAppearance.BorderColor = System.Drawing.SystemColors.ScrollBar;
             this.btnPausar.FlatAppearance.BorderSize = 2;
             this.btnPausar.FlatAppearance.MouseDownBackColor = System.Drawing.Color.White;
             this.btnPausar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPausar.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPausar.Location = new System.Drawing.Point(35, 307);
+            this.btnPausar.Location = new System.Drawing.Point(40, 306);
             this.btnPausar.Name = "btnPausar";
             this.btnPausar.Size = new System.Drawing.Size(122, 31);
             this.btnPausar.TabIndex = 5;
@@ -133,7 +139,7 @@
             // 
             // btnMasRapido
             // 
-            this.btnMasRapido.Location = new System.Drawing.Point(17, 476);
+            this.btnMasRapido.Location = new System.Drawing.Point(20, 480);
             this.btnMasRapido.Name = "btnMasRapido";
             this.btnMasRapido.Size = new System.Drawing.Size(75, 23);
             this.btnMasRapido.TabIndex = 7;
@@ -142,7 +148,7 @@
             // 
             // btnMasLento
             // 
-            this.btnMasLento.Location = new System.Drawing.Point(104, 476);
+            this.btnMasLento.Location = new System.Drawing.Point(106, 480);
             this.btnMasLento.Name = "btnMasLento";
             this.btnMasLento.Size = new System.Drawing.Size(75, 23);
             this.btnMasLento.TabIndex = 8;
@@ -152,10 +158,10 @@
             // btnGuardarCarton
             // 
             this.btnGuardarCarton.BackColor = System.Drawing.Color.Tan;
-            this.btnGuardarCarton.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGuardarCarton.Location = new System.Drawing.Point(1206, 360);
+            this.btnGuardarCarton.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGuardarCarton.Location = new System.Drawing.Point(1226, 355);
             this.btnGuardarCarton.Name = "btnGuardarCarton";
-            this.btnGuardarCarton.Size = new System.Drawing.Size(107, 62);
+            this.btnGuardarCarton.Size = new System.Drawing.Size(80, 62);
             this.btnGuardarCarton.TabIndex = 20;
             this.btnGuardarCarton.Text = "Guardar Tabla";
             this.btnGuardarCarton.UseVisualStyleBackColor = false;
@@ -164,10 +170,10 @@
             // btnCargarCarton
             // 
             this.btnCargarCarton.BackColor = System.Drawing.Color.Tan;
-            this.btnCargarCarton.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCargarCarton.Location = new System.Drawing.Point(1093, 433);
+            this.btnCargarCarton.Font = new System.Drawing.Font("Segoe UI", 10.25F, System.Drawing.FontStyle.Bold);
+            this.btnCargarCarton.Location = new System.Drawing.Point(1140, 420);
             this.btnCargarCarton.Name = "btnCargarCarton";
-            this.btnCargarCarton.Size = new System.Drawing.Size(107, 60);
+            this.btnCargarCarton.Size = new System.Drawing.Size(80, 60);
             this.btnCargarCarton.TabIndex = 19;
             this.btnCargarCarton.Text = "Cargar Carton";
             this.btnCargarCarton.UseVisualStyleBackColor = false;
@@ -176,10 +182,10 @@
             // btnReiniciar
             // 
             this.btnReiniciar.BackColor = System.Drawing.Color.Tan;
-            this.btnReiniciar.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReiniciar.Location = new System.Drawing.Point(1206, 433);
+            this.btnReiniciar.Font = new System.Drawing.Font("Segoe UI", 10.25F, System.Drawing.FontStyle.Bold);
+            this.btnReiniciar.Location = new System.Drawing.Point(1226, 421);
             this.btnReiniciar.Name = "btnReiniciar";
-            this.btnReiniciar.Size = new System.Drawing.Size(107, 60);
+            this.btnReiniciar.Size = new System.Drawing.Size(80, 60);
             this.btnReiniciar.TabIndex = 21;
             this.btnReiniciar.Text = "Reiniciar";
             this.btnReiniciar.UseVisualStyleBackColor = false;
@@ -187,14 +193,14 @@
             // 
             // btnMenu
             // 
-            this.btnMenu.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
-            this.btnMenu.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
+            this.btnMenu.FlatAppearance.BorderColor = System.Drawing.Color.SaddleBrown;
+            this.btnMenu.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SaddleBrown;
             this.btnMenu.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
-            this.btnMenu.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnMenu.Font = new System.Drawing.Font("Segoe UI", 10.25F, System.Drawing.FontStyle.Bold);
             this.btnMenu.ForeColor = System.Drawing.Color.Black;
-            this.btnMenu.Location = new System.Drawing.Point(1093, 360);
+            this.btnMenu.Location = new System.Drawing.Point(1140, 355);
             this.btnMenu.Name = "btnMenu";
-            this.btnMenu.Size = new System.Drawing.Size(107, 60);
+            this.btnMenu.Size = new System.Drawing.Size(80, 60);
             this.btnMenu.TabIndex = 22;
             this.btnMenu.Text = "Ir a Menú";
             this.btnMenu.UseVisualStyleBackColor = false;
@@ -205,7 +211,7 @@
             this.lblCartasRestantes.AutoSize = true;
             this.lblCartasRestantes.BackColor = System.Drawing.Color.DimGray;
             this.lblCartasRestantes.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblCartasRestantes.Location = new System.Drawing.Point(42, 509);
+            this.lblCartasRestantes.Location = new System.Drawing.Point(807, 44);
             this.lblCartasRestantes.Name = "lblCartasRestantes";
             this.lblCartasRestantes.Size = new System.Drawing.Size(108, 15);
             this.lblCartasRestantes.TabIndex = 10;
@@ -217,7 +223,7 @@
             this.lblModo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
             this.lblModo.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold);
             this.lblModo.ForeColor = System.Drawing.Color.White;
-            this.lblModo.Location = new System.Drawing.Point(503, 64);
+            this.lblModo.Location = new System.Drawing.Point(517, 66);
             this.lblModo.Name = "lblModo";
             this.lblModo.Size = new System.Drawing.Size(63, 20);
             this.lblModo.TabIndex = 11;
@@ -238,7 +244,7 @@
             this.lblFigura.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
             this.lblFigura.Font = new System.Drawing.Font("Segoe UI Black", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFigura.ForeColor = System.Drawing.Color.DarkGreen;
-            this.lblFigura.Location = new System.Drawing.Point(850, 65);
+            this.lblFigura.Location = new System.Drawing.Point(864, 67);
             this.lblFigura.Name = "lblFigura";
             this.lblFigura.Size = new System.Drawing.Size(173, 20);
             this.lblFigura.TabIndex = 9;
@@ -249,9 +255,9 @@
             this.lblInfoBots.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.lblInfoBots.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lblInfoBots.ForeColor = System.Drawing.Color.Tan;
-            this.lblInfoBots.Location = new System.Drawing.Point(1127, 271);
+            this.lblInfoBots.Location = new System.Drawing.Point(1138, 193);
             this.lblInfoBots.Name = "lblInfoBots";
-            this.lblInfoBots.Size = new System.Drawing.Size(161, 60);
+            this.lblInfoBots.Size = new System.Drawing.Size(163, 60);
             this.lblInfoBots.TabIndex = 16;
             // 
             // lblVelocidad
@@ -259,7 +265,7 @@
             this.lblVelocidad.AutoSize = true;
             this.lblVelocidad.BackColor = System.Drawing.Color.Tan;
             this.lblVelocidad.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.lblVelocidad.Location = new System.Drawing.Point(54, 449);
+            this.lblVelocidad.Location = new System.Drawing.Point(61, 460);
             this.lblVelocidad.Name = "lblVelocidad";
             this.lblVelocidad.Size = new System.Drawing.Size(83, 13);
             this.lblVelocidad.TabIndex = 6;
@@ -270,7 +276,7 @@
             this.lblTituloGuardados.AutoSize = true;
             this.lblTituloGuardados.BackColor = System.Drawing.Color.White;
             this.lblTituloGuardados.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.lblTituloGuardados.Location = new System.Drawing.Point(1132, 175);
+            this.lblTituloGuardados.Location = new System.Drawing.Point(1143, 107);
             this.lblTituloGuardados.Name = "lblTituloGuardados";
             this.lblTituloGuardados.Size = new System.Drawing.Size(148, 19);
             this.lblTituloGuardados.TabIndex = 17;
@@ -282,7 +288,7 @@
             this.lblTituloJugadores.BackColor = System.Drawing.Color.White;
             this.lblTituloJugadores.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTituloJugadores.ForeColor = System.Drawing.Color.Blue;
-            this.lblTituloJugadores.Location = new System.Drawing.Point(1133, 74);
+            this.lblTituloJugadores.Location = new System.Drawing.Point(1143, 21);
             this.lblTituloJugadores.Name = "lblTituloJugadores";
             this.lblTituloJugadores.Size = new System.Drawing.Size(145, 17);
             this.lblTituloJugadores.TabIndex = 14;
@@ -294,7 +300,7 @@
             this.lstGuardados.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.lstGuardados.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lstGuardados.ForeColor = System.Drawing.Color.Tan;
-            this.lstGuardados.Location = new System.Drawing.Point(1125, 199);
+            this.lstGuardados.Location = new System.Drawing.Point(1138, 131);
             this.lstGuardados.Name = "lstGuardados";
             this.lstGuardados.Size = new System.Drawing.Size(161, 52);
             this.lstGuardados.TabIndex = 18;
@@ -305,17 +311,17 @@
             this.lstJugadores.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.lstJugadores.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lstJugadores.ForeColor = System.Drawing.Color.Tan;
-            this.lstJugadores.Location = new System.Drawing.Point(1125, 97);
+            this.lstJugadores.Location = new System.Drawing.Point(1138, 44);
             this.lstJugadores.Name = "lstJugadores";
-            this.lstJugadores.Size = new System.Drawing.Size(163, 52);
+            this.lstJugadores.Size = new System.Drawing.Size(160, 52);
             this.lstJugadores.TabIndex = 15;
             // 
             // pnlCartones
             // 
             this.pnlCartones.AutoScroll = true;
-            this.pnlCartones.BackColor = System.Drawing.Color.SandyBrown;
+            this.pnlCartones.BackColor = System.Drawing.Color.Peru;
             this.pnlCartones.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlCartones.Location = new System.Drawing.Point(241, 87);
+            this.pnlCartones.Location = new System.Drawing.Point(255, 89);
             this.pnlCartones.Name = "pnlCartones";
             this.pnlCartones.Size = new System.Drawing.Size(786, 416);
             this.pnlCartones.TabIndex = 0;
@@ -325,7 +331,7 @@
             this.lblEstado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
             this.lblEstado.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lblEstado.ForeColor = System.Drawing.Color.DimGray;
-            this.lblEstado.Location = new System.Drawing.Point(718, 64);
+            this.lblEstado.Location = new System.Drawing.Point(732, 68);
             this.lblEstado.Name = "lblEstado";
             this.lblEstado.Size = new System.Drawing.Size(126, 18);
             this.lblEstado.TabIndex = 23;
@@ -336,7 +342,7 @@
             this.lblJugador.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(86)))), ((int)(((byte)(49)))), ((int)(((byte)(30)))));
             this.lblJugador.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold);
             this.lblJugador.ForeColor = System.Drawing.Color.White;
-            this.lblJugador.Location = new System.Drawing.Point(247, 64);
+            this.lblJugador.Location = new System.Drawing.Point(261, 66);
             this.lblJugador.Name = "lblJugador";
             this.lblJugador.Size = new System.Drawing.Size(84, 20);
             this.lblJugador.TabIndex = 12;
@@ -346,7 +352,8 @@
             // 
             this.picCartaActual.BackColor = System.Drawing.Color.SaddleBrown;
             this.picCartaActual.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.picCartaActual.Location = new System.Drawing.Point(20, 46);
+            this.picCartaActual.Image = global::LoteriaMexicana.Properties.Resources.FondoTablas;
+            this.picCartaActual.Location = new System.Drawing.Point(24, 24);
             this.picCartaActual.Name = "picCartaActual";
             this.picCartaActual.Size = new System.Drawing.Size(155, 226);
             this.picCartaActual.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -357,9 +364,9 @@
             // 
             this.pictureBox1.BackColor = System.Drawing.Color.Tan;
             this.pictureBox1.Image = global::LoteriaMexicana.Properties.Resources.Fondo_Tabla;
-            this.pictureBox1.Location = new System.Drawing.Point(10, 35);
+            this.pictureBox1.Location = new System.Drawing.Point(8, 12);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(178, 502);
+            this.pictureBox1.Size = new System.Drawing.Size(189, 523);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.pictureBox1.TabIndex = 24;
             this.pictureBox1.TabStop = false;
@@ -368,9 +375,9 @@
             // 
             this.pictureBox2.BackColor = System.Drawing.Color.Tan;
             this.pictureBox2.Image = global::LoteriaMexicana.Properties.Resources.Fondo_Tabla;
-            this.pictureBox2.Location = new System.Drawing.Point(1084, 35);
+            this.pictureBox2.Location = new System.Drawing.Point(1109, 12);
             this.pictureBox2.Name = "pictureBox2";
-            this.pictureBox2.Size = new System.Drawing.Size(237, 502);
+            this.pictureBox2.Size = new System.Drawing.Size(223, 523);
             this.pictureBox2.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.pictureBox2.TabIndex = 25;
             this.pictureBox2.TabStop = false;
@@ -379,12 +386,43 @@
             // 
             this.pictureBox3.BackgroundImage = global::LoteriaMexicana.Properties.Resources.marcocafe;
             this.pictureBox3.Image = global::LoteriaMexicana.Properties.Resources.marcocafe;
-            this.pictureBox3.Location = new System.Drawing.Point(203, 22);
+            this.pictureBox3.Location = new System.Drawing.Point(217, 24);
             this.pictureBox3.Name = "pictureBox3";
             this.pictureBox3.Size = new System.Drawing.Size(863, 537);
             this.pictureBox3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.pictureBox3.TabIndex = 26;
             this.pictureBox3.TabStop = false;
+            // 
+            // flpHistorial
+            // 
+            this.flpHistorial.BackColor = System.Drawing.Color.SaddleBrown;
+            this.flpHistorial.Location = new System.Drawing.Point(16, 400);
+            this.flpHistorial.Name = "flpHistorial";
+            this.flpHistorial.Size = new System.Drawing.Size(173, 46);
+            this.flpHistorial.TabIndex = 0;
+            this.flpHistorial.Paint += new System.Windows.Forms.PaintEventHandler(this.flowLayoutPanel1_Paint);
+            // 
+            // pictureBox4
+            // 
+            this.pictureBox4.BackColor = System.Drawing.Color.SaddleBrown;
+            this.pictureBox4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox4.Image = global::LoteriaMexicana.Properties.Resources.FondoTablas;
+            this.pictureBox4.Location = new System.Drawing.Point(1125, 279);
+            this.pictureBox4.Name = "pictureBox4";
+            this.pictureBox4.Size = new System.Drawing.Size(195, 224);
+            this.pictureBox4.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.pictureBox4.TabIndex = 27;
+            this.pictureBox4.TabStop = false;
+            // 
+            // pictureBox5
+            // 
+            this.pictureBox5.Image = global::LoteriaMexicana.Properties.Resources.madera;
+            this.pictureBox5.Location = new System.Drawing.Point(-1, 0);
+            this.pictureBox5.Name = "pictureBox5";
+            this.pictureBox5.Size = new System.Drawing.Size(1343, 585);
+            this.pictureBox5.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.pictureBox5.TabIndex = 28;
+            this.pictureBox5.TabStop = false;
             // 
             // FormJuego
             // 
@@ -392,18 +430,23 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Tan;
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.ClientSize = new System.Drawing.Size(1332, 584);
+            this.ClientSize = new System.Drawing.Size(1340, 584);
+            this.Controls.Add(this.btnPausar);
+            this.Controls.Add(this.btnReiniciar);
+            this.Controls.Add(this.btnCargarCarton);
+            this.Controls.Add(this.btnGuardarCarton);
+            this.Controls.Add(this.btnMenu);
+            this.Controls.Add(this.btnGane);
+            this.Controls.Add(this.pictureBox4);
+            this.Controls.Add(this.flpHistorial);
             this.Controls.Add(this.lblFigura);
             this.Controls.Add(this.lblModo);
             this.Controls.Add(this.lblEstado);
             this.Controls.Add(this.lblJugador);
             this.Controls.Add(this.pnlCartones);
-            this.Controls.Add(this.btnGuardarCarton);
             this.Controls.Add(this.picCartaActual);
             this.Controls.Add(this.lblCartaActual);
             this.Controls.Add(this.btnSiguienteCarta);
-            this.Controls.Add(this.btnGane);
-            this.Controls.Add(this.btnPausar);
             this.Controls.Add(this.lblVelocidad);
             this.Controls.Add(this.btnMasRapido);
             this.Controls.Add(this.btnMasLento);
@@ -414,22 +457,23 @@
             this.Controls.Add(this.lblInfoBots);
             this.Controls.Add(this.lblTituloGuardados);
             this.Controls.Add(this.lstGuardados);
-            this.Controls.Add(this.btnCargarCarton);
-            this.Controls.Add(this.btnReiniciar);
-            this.Controls.Add(this.btnMenu);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.pictureBox2);
             this.Controls.Add(this.pictureBox3);
+            this.Controls.Add(this.pictureBox5);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "FormJuego";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Lotería Mexicana";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FormJuego_FormClosed);
+            this.Load += new System.EventHandler(this.FormJuego_Load);
             ((System.ComponentModel.ISupportInitialize)(this.picCartaActual)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -453,5 +497,8 @@
         private System.Windows.Forms.PictureBox pictureBox2;
         private System.Windows.Forms.PictureBox pictureBox3;
         private System.Windows.Forms.Label lblJugador;
+        private System.Windows.Forms.FlowLayoutPanel flpHistorial;
+        private System.Windows.Forms.PictureBox pictureBox4;
+        private System.Windows.Forms.PictureBox pictureBox5;
     }
 }
