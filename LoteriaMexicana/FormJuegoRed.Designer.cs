@@ -1,4 +1,7 @@
-﻿namespace LoteriaMexicana
+﻿using System;
+using System.Windows.Forms;
+
+namespace LoteriaMexicana
 {
     partial class FormJuegoRed
     {
@@ -449,6 +452,61 @@
             this.ResumeLayout(false);
             this.PerformLayout();
 
+        }
+
+        private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnPausar_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnMenu_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnMasRapido_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnMasLento_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnGuardarCarton_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnGane_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnEnviarChat_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnCargarCarton_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnSiguienteCarta_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void btnCambiarModo_Click(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
         }
 
         private System.Windows.Forms.PictureBox picCartaActual;

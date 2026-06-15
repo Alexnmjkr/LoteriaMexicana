@@ -27,6 +27,9 @@ namespace LoteriaMexicana
         public event Action<string> ErrorConexion;
         public event Action Desconectado;
 
+        // Evento para cartones broadcast por host
+        public event Action<DatosCarton> NuevoCarton;
+
         public bool Conectar(string ip)
         {
             try
@@ -89,6 +92,9 @@ namespace LoteriaMexicana
                 case TipoMensaje.ChatMensaje:
                     ChatRecibido?.Invoke(JsonConvert.DeserializeObject<DatosChat>(msg.Datos));
                     break;
+                case TipoMensaje.NuevoCarton:
+                    NuevoCarton?.Invoke(JsonConvert.DeserializeObject<DatosCarton>(msg.Datos));
+                    break;
             }
         }
 
@@ -111,6 +117,13 @@ namespace LoteriaMexicana
         {
             Tipo = TipoMensaje.Chat,
             Datos = JsonConvert.SerializeObject(new DatosChat { Remitente = NombreAsignado, Texto = texto })
+        });
+
+        // Enviar nuevo cartón al host
+        public void EnviarNuevoCarton(DatosCarton datos) => Enviar(new MensajeRed
+        {
+            Tipo = TipoMensaje.NuevoCarton,
+            Datos = JsonConvert.SerializeObject(datos)
         });
 
         public void Desconectar()

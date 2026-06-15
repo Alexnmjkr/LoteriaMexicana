@@ -29,7 +29,8 @@ namespace LoteriaMexicana
         private readonly string _carpetaGuardados = "cartones_guardados";
         private readonly int _numTablas;
         private Carta _cartaActual;
-        private ListBox lstHistorial;
+
+        private const int MAX_TABLAS = 6;
 
         public FormJuegoRed(
             string nombreLocal, List<ModoGanar> modos, bool dobles,
@@ -63,6 +64,14 @@ namespace LoteriaMexicana
             lblModo.Text = "Modo: " + string.Join(", ", _modos.Select(m => m.ToString()));
             lblRol.Text = _esHost ? "👑 Host (Gritón)" : "👤 Cliente";
 
+            // Configuración del panel de historial: flujo vertical y scroll
+            if (flpHistorial != null)
+            {
+                flpHistorial.FlowDirection = FlowDirection.TopDown;
+                flpHistorial.WrapContents = false;
+                flpHistorial.AutoScroll = true;
+            }
+
             ActualizarListaJugadores();
             DibujarCarton();
 
@@ -78,6 +87,9 @@ namespace LoteriaMexicana
                 _servidor.GritoLoteria += n => InvocarUI(() => ProcesarGritoLoteria(n));
                 _servidor.ModoSolicitado += (n, dm) => InvocarUI(() => AplicarCambioModo(dm, n));
                 _servidor.ChatRecibido += d => InvocarUI(() => AgregarChat(d.Remitente, d.Texto));
+
+                // El servidor notifica cuando un cliente envía un cartón
+                _servidor.CartonRecibido += datos => InvocarUI(() => ProcesarCartonRecibido(datos));
             }
             else
             {
@@ -86,14 +98,58 @@ namespace LoteriaMexicana
                 btnMasRapido.Visible = false;
                 btnMasLento.Visible = false;
 
-                // FIX: el cliente recibe la carta por evento y actualiza UI
+                // El cliente recibe la carta por evento y actualiza UI
                 _cliente.CartaRevelada += d => InvocarUI(() => RecibirCarta(d));
                 _cliente.JugadorGano += d => InvocarUI(() => MostrarResultadoRed(d));
                 _cliente.ModoActualizado += dm => InvocarUI(() => AplicarCambioModo(dm, "el gritón"));
                 _cliente.ChatRecibido += d => InvocarUI(() => AgregarChat(d.Remitente, d.Texto));
+
+                // Recibir cartón nuevo broadcast por el host
+                _cliente.NuevoCarton += datos => InvocarUI(() => AgregarTablaDesdeDatos(datos));
+
                 _cliente.Desconectado += () => InvocarUI(() =>
                     MessageBox.Show("Desconectado del servidor.", "Red"));
             }
+        }
+
+        private void AgregarTablaDesdeDatos(DatosCarton datos)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void ProcesarCartonRecibido(DatosCarton datos)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void AgregarChat(string remitente, string texto)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void InvocarUI(Action value)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void MostrarResultadoRed(DatosGanador d)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void AplicarCambioModo(DatosModo dm, string n)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void ProcesarGritoLoteria(string n)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void ActualizarListaJugadores()
+        {
+            throw new NotImplementedException();
         }
 
         // ── Dibujar cartón ────────────────────────────────────────────────
@@ -119,9 +175,6 @@ namespace LoteriaMexicana
                     Text = $"Tabla {t + 1}"
                 };
                 pnlCarton.Controls.Add(lblTabla);
-
-
-
 
                 for (int f = 0; f < Carton.FILAS; f++)
                     for (int c = 0; c < Carton.COLUMNAS; c++)
@@ -282,301 +335,31 @@ namespace LoteriaMexicana
             // 3. Sonido
             ReproducirSonido(carta);
 
-            // 4. Historial — FIX: usar lstHistorial del Designer directamente
+            // 4. Historial — ahora usa flpHistorial (FlowLayoutPanel) para miniaturas
             ActualizarHistorial();
-        }
-
-        private string BuscarRutaImagen(Carta carta)
-        {
-            string dir = Path.Combine(Application.StartupPath, "imagenes");
-            if (!Directory.Exists(dir)) return null;
-            var f1 = Directory.GetFiles(dir, $"carta{carta.Id}.*");
-            if (f1.Length > 0) return f1[0];
-            var f2 = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
-            if (f2.Length > 0) return f2[0];
-            var f3 = Directory.GetFiles(dir, $"{carta.Id}_*.*");
-            return f3.Length > 0 ? f3[0] : null;
         }
 
         private void ReproducirSonido(Carta carta)
         {
-            try
-            {
-                string dir = Path.Combine(Application.StartupPath, "audios");
-                if (!Directory.Exists(dir)) return;
-                string[] archivos = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
-                if (archivos.Length == 0)
-                    archivos = Directory.GetFiles(dir, $"carta{carta.Id}.*");
-                if (archivos.Length == 0)
-                    archivos = Directory.GetFiles(dir, $"{carta.Id}_*.*");
-                if (archivos.Length == 0) return;
-
-                string ext = Path.GetExtension(archivos[0]).ToLower();
-                if (ext == ".wav")
-                {
-                    var sp = new System.Media.SoundPlayer(archivos[0]);
-                    sp.Play();
-                }
-                else
-                {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = archivos[0],
-                        UseShellExecute = true,
-                        WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
-                    });
-                }
-            }
-            catch { }
+            throw new NotImplementedException();
         }
 
-        // FIX: usar lstHistorial del Designer (no un campo local nunca asignado)
         private void ActualizarHistorial()
         {
-            if (lstHistorial == null || lstHistorial.IsDisposed) return;
-
-            lstHistorial.BeginUpdate();
-            lstHistorial.Items.Clear();
-
-            // Mostrar en orden inverso: la más reciente arriba
-            for (int i = _historialCartas.Count - 1; i >= 0; i--)
-            {
-                var c = _historialCartas[i];
-                lstHistorial.Items.Add($"{i + 1}. {c.Nombre}");
-            }
-
-            lstHistorial.EndUpdate();
-
-            // La carta más reciente queda al inicio (índice 0), no hace falta scroll
+            throw new NotImplementedException();
         }
 
-        // ── ¡LOTERÍA! ─────────────────────────────────────────────────────
-        private void btnGane_Click(object sender, EventArgs e)
+        private string BuscarRutaImagen(Carta carta)
         {
-            if (_esHost)
+            string dir = Path.Combine(Application.StartupPath, ("imageninternal void AgregarSegundaTabla(Carton carton2"));
             {
-                _timerGriton?.Stop();
-                _pausado = true;
-                if (btnPausar != null) btnPausar.Text = "▶ Reanudar";
-
-                string figuraGanada = "";
-                for (int t = 0; t < _cartones.Count; t++)
-                {
-                    var fig = VerificadorGanador.ObtenerFiguraGanada(
-                        _cartones[t], _modos, _gestor.CartasReveladas);
-                    if (fig != "" && fig != "TRAMPA") { figuraGanada = fig; break; }
-                }
-
-                if (figuraGanada == "")
-                {
-                    MessageBox.Show("No tienes figura ganadora aún.", "Sigue jugando",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                var datos = new DatosGanador { NombreGanador = _nombreLocal, Figura = figuraGanada };
-                _servidor.BroadcastGanador(datos);
-                MostrarResultadoRed(datos);
-            }
-            else
-            {
-                _cliente.EnviarLoteria();
+                throw new NotImplementedException();
             }
         }
 
-        private void ProcesarGritoLoteria(string nombre)
+        internal void AgregarSegundaTabla(Carton carton2)
         {
-            MessageBox.Show($"¡{nombre} gritó LOTERÍA! Verificando...", "¡LOTERÍA!");
-        }
-
-        private void MostrarResultadoRed(DatosGanador datos)
-        {
-            bool esYo = datos.NombreGanador.Equals(_nombreLocal, StringComparison.OrdinalIgnoreCase);
-            var jugadorGanador = new JugadorHumano(datos.NombreGanador);
-            var formRes = new FormResultado(jugadorGanador, esYo, datos.Figura);
-            formRes.ShowDialog(this);
-        }
-
-        // ── Cambiar modo ──────────────────────────────────────────────────
-        private void btnCambiarModo_Click(object sender, EventArgs e)
-        {
-            _timerGriton?.Stop();
-            _pausado = true;
-            if (_esHost && btnPausar != null) btnPausar.Text = "▶ Reanudar";
-
-            var form = new FormCambiarModo(_modos, _dobles);
-            if (form.ShowDialog(this) == DialogResult.OK)
-            {
-                _modos = form.ModosSeleccionados;
-                _dobles = form.Dobles;
-                var dm = new DatosModo { Modos = _modos, Dobles = _dobles };
-
-                if (_esHost)
-                {
-                    _servidor.BroadcastModo(dm);
-                    AplicarCambioModo(dm, _nombreLocal);
-                }
-                else
-                {
-                    _cliente.EnviarCambioModo(_modos, _dobles);
-                    AplicarCambioModo(dm, _nombreLocal);
-                }
-            }
-        }
-
-        private void AplicarCambioModo(DatosModo dm, string quien)
-        {
-            _modos = dm.Modos;
-            _dobles = dm.Dobles;
-            lblModo.Text = "Modo: " + string.Join(", ", _modos.Select(m => m.ToString()));
-            AgregarChat("Sistema", $"{quien} cambió el modo a: {string.Join(", ", _modos)}");
-        }
-
-        // ── Chat ──────────────────────────────────────────────────────────
-        private void btnEnviarChat_Click(object sender, EventArgs e)
-        {
-            string texto = txtChatInput.Text.Trim();
-            if (string.IsNullOrEmpty(texto)) return;
-
-            if (_esHost)
-            {
-                // El host ve su propio mensaje y lo broadcast a los clientes
-                AgregarChat(_nombreLocal, texto);
-                _servidor?.BroadcastChat(new DatosChat { Remitente = _nombreLocal, Texto = texto });
-            }
-            else
-            {
-                _cliente?.EnviarChat(texto);
-                // El cliente no se agrega localmente: espera el echo del servidor
-            }
-            txtChatInput.Clear();
-            txtChatInput.Focus();
-        }
-
-        private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                e.SuppressKeyPress = true;
-                btnEnviarChat_Click(sender, e);
-            }
-        }
-
-        private void AgregarChat(string remitente, string texto)
-        {
-            lstChat.Items.Add($"[{DateTime.Now:HH:mm}] {remitente}: {texto}");
-            lstChat.TopIndex = lstChat.Items.Count - 1;
-        }
-
-        // ── Controles del gritón ──────────────────────────────────────────
-        private void btnSiguienteCarta_Click(object sender, EventArgs e) => SacarSiguienteCarta();
-
-        private void btnPausar_Click(object sender, EventArgs e)
-        {
-            if (_pausado)
-            {
-                _timerGriton.Start();
-                _pausado = false;
-                btnPausar.Text = "⏸ Pausar";
-            }
-            else
-            {
-                _timerGriton.Stop();
-                _pausado = true;
-                btnPausar.Text = "▶ Reanudar";
-            }
-        }
-
-        private void btnMasRapido_Click(object sender, EventArgs e)
-        {
-            if (_velocidad > 500) _velocidad -= 500;
-            _timerGriton.Interval = _velocidad;
-            lblVelocidad.Text = $"Velocidad: {_velocidad / 1000.0:0.0}s";
-        }
-
-        private void btnMasLento_Click(object sender, EventArgs e)
-        {
-            if (_velocidad < 8000) _velocidad += 500;
-            _timerGriton.Interval = _velocidad;
-            lblVelocidad.Text = $"Velocidad: {_velocidad / 1000.0:0.0}s";
-        }
-
-        // ── Guardar / Cargar cartón ───────────────────────────────────────
-        private void btnGuardarCarton_Click(object sender, EventArgs e)
-        {
-            string nombre = _nombreLocal + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            string safe = string.Concat(nombre.Split(Path.GetInvalidFileNameChars()));
-            string ruta = Path.Combine(_carpetaGuardados, safe + ".json");
-            _cartones[0].GuardarJson(ruta);
-            MessageBox.Show($"Cartón guardado: {safe}", "Guardado",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void btnCargarCarton_Click(object sender, EventArgs e)
-        {
-            using (var dlg = new OpenFileDialog())
-            {
-                dlg.InitialDirectory = Path.GetFullPath(_carpetaGuardados);
-                dlg.Filter = "JSON|*.json";
-                if (dlg.ShowDialog() == DialogResult.OK)
-                {
-                    var gestorTemp = new GestorJuego(_modos, _dobles);
-                    var carton = Carton.CargarJson(dlg.FileName, gestorTemp.Mazo);
-                    if (carton != null)
-                    {
-                        _cartones[0] = carton;
-                        DibujarCarton();
-                    }
-                    else
-                    {
-                        MessageBox.Show("No se pudo cargar el cartón.", "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-            }
-        }
-
-        // ── Segunda tabla (llamado desde FormSala) ────────────────────────
-        public void AgregarSegundaTabla(Carton carton2)
-        {
-            _cartones.Add(carton2);
-            DibujarCarton();
-        }
-
-        // ── Lista de jugadores ────────────────────────────────────────────
-        private void ActualizarListaJugadores()
-        {
-            lstJugadores.Items.Clear();
-            foreach (var j in _todosJugadores)
-                lstJugadores.Items.Add(j == _nombreLocal ? $"👤 {j} (Tú)" : $"👥 {j}");
-        }
-
-        // ── Menú ──────────────────────────────────────────────────────────
-        private void btnMenu_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("¿Volver al menú?", "Menú",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                _timerGriton?.Stop();
-                _servidor?.Detener();
-                _cliente?.Desconectar();
-                new FormInicio().Show();
-                this.Close();
-            }
-        }
-
-        // ── Helpers ──────────────────────────────────────────────────────
-        private void InvocarUI(Action a)
-        {
-            if (InvokeRequired) Invoke(a); else a();
-        }
-
-        protected override void OnFormClosing(FormClosingEventArgs e)
-        {
-            _timerGriton?.Stop();
-            _servidor?.Detener();
-            _cliente?.Desconectar();
-            base.OnFormClosing(e);
+            throw new NotImplementedException();
         }
     }
 }

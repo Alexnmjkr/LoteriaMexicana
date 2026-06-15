@@ -25,6 +25,9 @@ namespace LoteriaMexicana
         public event Action<DatosChat> ChatRecibido;
         public event Action<string> LogEvento;
 
+        // Nuevo: evento cuando se recibe un cartón desde un cliente
+        public event Action<DatosCarton> CartonRecibido;
+
         public List<string> NombresJugadores
         {
             get { lock (_lock) return _clientes.Select(c => c.Nombre).ToList(); }
@@ -130,6 +133,16 @@ namespace LoteriaMexicana
                     BroadcastChat(dc);
                     break;
 
+                case TipoMensaje.NuevoCarton:
+                    // Cliente solicita agregar un cartón: propagar a todos y notificar al host
+                    var datosCarton = JsonConvert.DeserializeObject<DatosCarton>(msg.Datos);
+                    // Si el cliente no puso nombre, forzamos el nombre del socket
+                    if (string.IsNullOrWhiteSpace(datosCarton.NombreJugador))
+                        datosCarton.NombreJugador = cliente.Nombre;
+                    CartonRecibido?.Invoke(datosCarton);
+                    BroadcastCarton(datosCarton);
+                    break;
+
                 case TipoMensaje.SalirPartida:
                     cliente.Cerrar();
                     break;
@@ -188,6 +201,16 @@ namespace LoteriaMexicana
                 Datos = JsonConvert.SerializeObject(datos)
             });
 
+        // Nuevo: enviar cartón a todos los clientes
+        public void BroadcastCarton(DatosCarton datos)
+        {
+            Broadcast(new MensajeRed
+            {
+                Tipo = TipoMensaje.NuevoCarton,
+                Datos = JsonConvert.SerializeObject(datos)
+            });
+        }
+
         private void BroadcastChat(DatosChat datos) =>
             Broadcast(new MensajeRed
             {
@@ -200,11 +223,6 @@ namespace LoteriaMexicana
             lock (_lock)
                 foreach (var c in _clientes.ToList())
                     try { c.Enviar(msg); } catch { }
-        }
-
-        internal void BroadcastChat(DatosChat datosChat)
-        {
-            throw new NotImplementedException();
         }
     }
 

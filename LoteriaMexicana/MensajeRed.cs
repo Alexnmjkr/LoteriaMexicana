@@ -13,12 +13,14 @@ namespace LoteriaMexicana
         JugadorGano,
         ModoActualizado,
         ChatMensaje,
+        NuevoCarton,      // único valor para cartones (host ↔ clientes)
+
         // Clientes → Host
         UnirsePartida,
         GritarLoteria,
         CambiarModo,
         SalirPartida,
-        Chat,
+        Chat
     }
 
     public class MensajeRed
@@ -48,7 +50,7 @@ namespace LoteriaMexicana
         public List<ModoGanar> Modos { get; set; }
         public bool Dobles { get; set; }
         public DatosCarton Carton { get; set; }
-        public DatosCarton Carton2 { get; set; }  // ← nuevo
+        public DatosCarton Carton2 { get; set; }
         public List<string> TodosJugadores { get; set; }
     }
 

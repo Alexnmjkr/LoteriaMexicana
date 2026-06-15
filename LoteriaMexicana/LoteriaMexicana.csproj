@@ -104,6 +104,12 @@
     <Compile Include="FormCambiarModo.Designer.cs">
       <DependentUpon>FormCambiarModo.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormCrearCarton.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormCrearCarton.Designer.cs">
+      <DependentUpon>FormCrearCarton.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormInicio.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -157,6 +163,9 @@
     <Compile Include="WMPLib\WindowsMediaPlayer.cs" />
     <EmbeddedResource Include="FormCambiarModo.resx">
       <DependentUpon>FormCambiarModo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormCrearCarton.resx">
+      <DependentUpon>FormCrearCarton.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormInicio.resx">
       <DependentUpon>FormInicio.cs</DependentUpon>
