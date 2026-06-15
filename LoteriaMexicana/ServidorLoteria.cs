@@ -201,6 +201,11 @@ namespace LoteriaMexicana
                 foreach (var c in _clientes.ToList())
                     try { c.Enviar(msg); } catch { }
         }
+
+        internal void BroadcastChat(DatosChat datosChat)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public class ClienteConectado

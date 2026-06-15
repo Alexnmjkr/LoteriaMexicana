@@ -48,7 +48,6 @@ namespace LoteriaMexicana
             _todosJugadores = todosJugadores ?? new List<string>();
             _cartones = new List<Carton> { carton };
 
-            // Si el host quiere 2 tablas, crear segunda tabla
             if (_numTablas > 1 && _gestor != null)
             {
                 var jugadorExtra = new JugadorHumano(_nombreLocal + "_2");
@@ -87,6 +86,7 @@ namespace LoteriaMexicana
                 btnMasRapido.Visible = false;
                 btnMasLento.Visible = false;
 
+                // FIX: el cliente recibe la carta por evento y actualiza UI
                 _cliente.CartaRevelada += d => InvocarUI(() => RecibirCarta(d));
                 _cliente.JugadorGano += d => InvocarUI(() => MostrarResultadoRed(d));
                 _cliente.ModoActualizado += dm => InvocarUI(() => AplicarCambioModo(dm, "el gritón"));
@@ -110,12 +110,14 @@ namespace LoteriaMexicana
                 int ox = 10 + t * (anchoCarton + 10);
                 int oy = 10;
 
-                var lblTabla = new Label();
-                lblTabla.AutoSize = true;
-                lblTabla.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-                lblTabla.ForeColor = Color.FromArgb(180, 30, 30);
-                lblTabla.Location = new Point(ox, oy);
-                lblTabla.Text = $"Tabla {t + 1}";
+                var lblTabla = new Label
+                {
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(180, 30, 30),
+                    Location = new Point(ox, oy),
+                    Text = $"Tabla {t + 1}"
+                };
                 pnlCarton.Controls.Add(lblTabla);
 
                 for (int f = 0; f < Carton.FILAS; f++)
@@ -126,7 +128,7 @@ namespace LoteriaMexicana
                         {
                             Size = new Size(btnSize, btnSize),
                             Location = new Point(ox + c * (btnSize + margen),
-                                                oy + 20 + f * (btnSize + margen)),
+                                                          oy + 20 + f * (btnSize + margen)),
                             Tag = new int[] { t, f, c },
                             FlatStyle = FlatStyle.Flat,
                             BackColor = Color.White,
@@ -175,7 +177,7 @@ namespace LoteriaMexicana
                     btn.Image = new Bitmap(img, new Size(50, 50));
                 btn.Text = "";
             }
-            else { btn.Image = null; btn.Text = ""; }
+            else { btn.Image = null; btn.Text = "✔"; }
         }
 
         private void DesmarcarVisualmente(Button btn, Carta carta, int tablaIdx)
@@ -196,15 +198,14 @@ namespace LoteriaMexicana
                 MessageBox.Show("¡Se acabaron todas las cartas!\nNadie ganó esta vez.",
                     "Sin más cartas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 btnSiguienteCarta.Enabled = false;
-                _timerGriton.Stop();
+                _timerGriton?.Stop();
                 return false;
             }
 
             _cartaActual = _gestor.SiguienteCarta();
-            MostrarCartaRevelada(_cartaActual);
-            _cartones[0].ReproducirAudio(_cartaActual);
-            _historialCartas.Add(_cartaActual); // ← corregido: era "carta"
-            ActualizarHistorial();
+
+            // FIX: llamar MostrarCarta (que actualiza imagen + historial) en vez de la versión vacía
+            MostrarCarta(_cartaActual);
 
             lblCartasRestantes.Text = $"Cartas restantes: {_gestor.CartasRestantes}";
             if (_gestor.CartasRestantes == 0)
@@ -213,32 +214,31 @@ namespace LoteriaMexicana
             var botGanador = _gestor.BotQueGano();
             if (botGanador != null)
             {
-                _timerGriton.Stop();
-                MostrarResultado(new List<Jugador> { botGanador }, false);
+                _timerGriton?.Stop();
+                var datos = new DatosGanador
+                {
+                    NombreGanador = botGanador.Nombre,
+                    Figura = _gestor.ObtenerFiguraGanada(botGanador)
+                };
+                MostrarResultadoRed(datos);
             }
             return true;
         }
 
-        private void MostrarResultado(List<Jugador> jugadors, bool v)
-        {
-            throw new NotImplementedException();
-        }
-
-        private void MostrarCartaRevelada(Carta cartaActual)
-        {
-        }
-
-        // ── CLIENTE: recibir carta ─────────────────────────────────────────
+        // ── CLIENTE: recibir carta del servidor ───────────────────────────
         private void RecibirCarta(DatosCartaRevelada datos)
         {
+            // Buscar la carta en el mazo local para tener el objeto completo
             var gestorTemp = new GestorJuego(_modos, false);
             var carta = gestorTemp.Mazo.FirstOrDefault(c => c.Id == datos.Id)
                         ?? new Carta(datos.Id, datos.Nombre);
 
+            // FIX: usar MostrarCarta para actualizar imagen e historial igual que el host
             MostrarCarta(carta);
+
             lblCartasRestantes.Text = $"Cartas restantes: {datos.CartasRestantes}";
 
-            // Marcar en todos los cartones del cliente
+            // Marcar automáticamente en todos los cartones del cliente
             for (int t = 0; t < _cartones.Count; t++)
             {
                 _cartones[t].Marcar(datos.Id);
@@ -249,23 +249,37 @@ namespace LoteriaMexicana
             }
         }
 
-        // ── Mostrar carta + historial ──────────────────────────────────────
+        // ── Mostrar carta actual + historial (HOST y CLIENTE) ─────────────
+        // FIX: este es el método central que antes estaba vacío en el host
         private void MostrarCarta(Carta carta)
         {
             _cartaActual = carta;
             _historialCartas.Add(carta);
+
+            // 1. Nombre en label
             lblCartaActual.Text = carta.Nombre;
 
+            // 2. Imagen en picCartaActual
             string ruta = BuscarRutaImagen(carta);
-            if (ruta != null)
+            if (ruta != null && File.Exists(ruta))
             {
-                using (var img = Image.FromFile(ruta))
-                    picCartaActual.Image = new Bitmap(img);
-                picCartaActual.SizeMode = PictureBoxSizeMode.Zoom;
+                try
+                {
+                    using (var img = Image.FromFile(ruta))
+                        picCartaActual.Image = new Bitmap(img);
+                    picCartaActual.SizeMode = PictureBoxSizeMode.Zoom;
+                }
+                catch { picCartaActual.Image = null; }
             }
-            else picCartaActual.Image = null;
+            else
+            {
+                picCartaActual.Image = null;
+            }
 
+            // 3. Sonido
             ReproducirSonido(carta);
+
+            // 4. Historial — FIX: usar lstHistorial del Designer directamente
             ActualizarHistorial();
         }
 
@@ -276,7 +290,9 @@ namespace LoteriaMexicana
             var f1 = Directory.GetFiles(dir, $"carta{carta.Id}.*");
             if (f1.Length > 0) return f1[0];
             var f2 = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
-            return f2.Length > 0 ? f2[0] : null;
+            if (f2.Length > 0) return f2[0];
+            var f3 = Directory.GetFiles(dir, $"{carta.Id}_*.*");
+            return f3.Length > 0 ? f3[0] : null;
         }
 
         private void ReproducirSonido(Carta carta)
@@ -285,34 +301,50 @@ namespace LoteriaMexicana
             {
                 string dir = Path.Combine(Application.StartupPath, "audios");
                 if (!Directory.Exists(dir)) return;
-                var archivos = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
+                string[] archivos = Directory.GetFiles(dir, $"{carta.Id:D2}_*.*");
                 if (archivos.Length == 0)
                     archivos = Directory.GetFiles(dir, $"carta{carta.Id}.*");
-                if (archivos.Length > 0)
+                if (archivos.Length == 0)
+                    archivos = Directory.GetFiles(dir, $"{carta.Id}_*.*");
+                if (archivos.Length == 0) return;
+
+                string ext = Path.GetExtension(archivos[0]).ToLower();
+                if (ext == ".wav")
+                {
+                    var sp = new System.Media.SoundPlayer(archivos[0]);
+                    sp.Play();
+                }
+                else
+                {
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
                         FileName = archivos[0],
                         UseShellExecute = true,
                         WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
                     });
+                }
             }
             catch { }
         }
 
-
+        // FIX: usar lstHistorial del Designer (no un campo local nunca asignado)
         private void ActualizarHistorial()
         {
             if (lstHistorial == null || lstHistorial.IsDisposed) return;
 
+            lstHistorial.BeginUpdate();
             lstHistorial.Items.Clear();
-            foreach (var carta in _historialCartas)
+
+            // Mostrar en orden inverso: la más reciente arriba
+            for (int i = _historialCartas.Count - 1; i >= 0; i--)
             {
-                lstHistorial.Items.Add($"{_historialCartas.IndexOf(carta) + 1}. {carta.Nombre}");
+                var c = _historialCartas[i];
+                lstHistorial.Items.Add($"{i + 1}. {c.Nombre}");
             }
 
-            // Auto-scroll al último elemento
-            if (lstHistorial.Items.Count > 0)
-                lstHistorial.TopIndex = lstHistorial.Items.Count - 1;
+            lstHistorial.EndUpdate();
+
+            // La carta más reciente queda al inicio (índice 0), no hace falta scroll
         }
 
         // ── ¡LOTERÍA! ─────────────────────────────────────────────────────
@@ -322,9 +354,8 @@ namespace LoteriaMexicana
             {
                 _timerGriton?.Stop();
                 _pausado = true;
-                btnPausar.Text = "▶ Reanudar";
+                if (btnPausar != null) btnPausar.Text = "▶ Reanudar";
 
-                // Verificar todas las tablas
                 string figuraGanada = "";
                 for (int t = 0; t < _cartones.Count; t++)
                 {
@@ -334,7 +365,11 @@ namespace LoteriaMexicana
                 }
 
                 if (figuraGanada == "")
-                { MessageBox.Show("No tienes figura ganadora aún.", "Sigue jugando"); return; }
+                {
+                    MessageBox.Show("No tienes figura ganadora aún.", "Sigue jugando",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
 
                 var datos = new DatosGanador { NombreGanador = _nombreLocal, Figura = figuraGanada };
                 _servidor.BroadcastGanador(datos);
@@ -359,15 +394,15 @@ namespace LoteriaMexicana
             formRes.ShowDialog(this);
         }
 
-        // ── Cambiar modo ───────────────────────────────────────────────────
+        // ── Cambiar modo ──────────────────────────────────────────────────
         private void btnCambiarModo_Click(object sender, EventArgs e)
         {
             _timerGriton?.Stop();
             _pausado = true;
-            if (_esHost) btnPausar.Text = "▶ Reanudar";
+            if (_esHost && btnPausar != null) btnPausar.Text = "▶ Reanudar";
 
             var form = new FormCambiarModo(_modos, _dobles);
-            if (form.ShowDialog(this) == System.Windows.Forms.DialogResult.OK)
+            if (form.ShowDialog(this) == DialogResult.OK)
             {
                 _modos = form.ModosSeleccionados;
                 _dobles = form.Dobles;
@@ -394,21 +429,34 @@ namespace LoteriaMexicana
             AgregarChat("Sistema", $"{quien} cambió el modo a: {string.Join(", ", _modos)}");
         }
 
-        // ── Chat ───────────────────────────────────────────────────────────
+        // ── Chat ──────────────────────────────────────────────────────────
         private void btnEnviarChat_Click(object sender, EventArgs e)
         {
             string texto = txtChatInput.Text.Trim();
             if (string.IsNullOrEmpty(texto)) return;
+
             if (_esHost)
+            {
+                // El host ve su propio mensaje y lo broadcast a los clientes
                 AgregarChat(_nombreLocal, texto);
+                _servidor?.BroadcastChat(new DatosChat { Remitente = _nombreLocal, Texto = texto });
+            }
             else
+            {
                 _cliente?.EnviarChat(texto);
+                // El cliente no se agrega localmente: espera el echo del servidor
+            }
             txtChatInput.Clear();
+            txtChatInput.Focus();
         }
 
         private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter) btnEnviarChat_Click(sender, e);
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnEnviarChat_Click(sender, e);
+            }
         }
 
         private void AgregarChat(string remitente, string texto)
@@ -422,30 +470,43 @@ namespace LoteriaMexicana
 
         private void btnPausar_Click(object sender, EventArgs e)
         {
-            if (_pausado) { _timerGriton.Start(); _pausado = false; btnPausar.Text = "⏸ Pausar"; }
-            else { _timerGriton.Stop(); _pausado = true; btnPausar.Text = "▶ Reanudar"; }
+            if (_pausado)
+            {
+                _timerGriton.Start();
+                _pausado = false;
+                btnPausar.Text = "⏸ Pausar";
+            }
+            else
+            {
+                _timerGriton.Stop();
+                _pausado = true;
+                btnPausar.Text = "▶ Reanudar";
+            }
         }
 
         private void btnMasRapido_Click(object sender, EventArgs e)
         {
-            if (_velocidad > 500) { _velocidad -= 500; _timerGriton.Interval = _velocidad; }
+            if (_velocidad > 500) _velocidad -= 500;
+            _timerGriton.Interval = _velocidad;
             lblVelocidad.Text = $"Velocidad: {_velocidad / 1000.0:0.0}s";
         }
 
         private void btnMasLento_Click(object sender, EventArgs e)
         {
-            if (_velocidad < 8000) { _velocidad += 500; _timerGriton.Interval = _velocidad; }
+            if (_velocidad < 8000) _velocidad += 500;
+            _timerGriton.Interval = _velocidad;
             lblVelocidad.Text = $"Velocidad: {_velocidad / 1000.0:0.0}s";
         }
 
-        // ── Guardar/Cargar cartón ──────────────────────────────────────────
+        // ── Guardar / Cargar cartón ───────────────────────────────────────
         private void btnGuardarCarton_Click(object sender, EventArgs e)
         {
             string nombre = _nombreLocal + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
             string safe = string.Concat(nombre.Split(Path.GetInvalidFileNameChars()));
             string ruta = Path.Combine(_carpetaGuardados, safe + ".json");
             _cartones[0].GuardarJson(ruta);
-            MessageBox.Show($"Cartón guardado: {safe}", "Guardado");
+            MessageBox.Show($"Cartón guardado: {safe}", "Guardado",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnCargarCarton_Click(object sender, EventArgs e)
@@ -458,29 +519,28 @@ namespace LoteriaMexicana
                 {
                     var gestorTemp = new GestorJuego(_modos, _dobles);
                     var carton = Carton.CargarJson(dlg.FileName, gestorTemp.Mazo);
-                    if (carton != null) { _cartones[0] = carton; DibujarCarton(); }
-                    else MessageBox.Show("No se pudo cargar el cartón.", "Error");
+                    if (carton != null)
+                    {
+                        _cartones[0] = carton;
+                        DibujarCarton();
+                    }
+                    else
+                    {
+                        MessageBox.Show("No se pudo cargar el cartón.", "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
             }
         }
 
-        // ── Agregar segunda tabla (llamado desde FormSala) ─────────────────
+        // ── Segunda tabla (llamado desde FormSala) ────────────────────────
         public void AgregarSegundaTabla(Carton carton2)
         {
             _cartones.Add(carton2);
             DibujarCarton();
         }
 
-        private List<int> ObtenerIds(Carton carton)
-        {
-            var ids = new List<int>();
-            for (int f = 0; f < Carton.FILAS; f++)
-                for (int c = 0; c < Carton.COLUMNAS; c++)
-                    ids.Add(carton.Celdas[f, c].Id);
-            return ids;
-        }
-
-        // ── Helpers ───────────────────────────────────────────────────────
+        // ── Lista de jugadores ────────────────────────────────────────────
         private void ActualizarListaJugadores()
         {
             lstJugadores.Items.Clear();
@@ -488,10 +548,11 @@ namespace LoteriaMexicana
                 lstJugadores.Items.Add(j == _nombreLocal ? $"👤 {j} (Tú)" : $"👥 {j}");
         }
 
+        // ── Menú ──────────────────────────────────────────────────────────
         private void btnMenu_Click(object sender, EventArgs e)
         {
             if (MessageBox.Show("¿Volver al menú?", "Menú",
-                MessageBoxButtons.YesNo) == DialogResult.Yes)
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 _timerGriton?.Stop();
                 _servidor?.Detener();
@@ -501,6 +562,7 @@ namespace LoteriaMexicana
             }
         }
 
+        // ── Helpers ──────────────────────────────────────────────────────
         private void InvocarUI(Action a)
         {
             if (InvokeRequired) Invoke(a); else a();
