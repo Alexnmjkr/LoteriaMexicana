@@ -120,6 +120,9 @@ namespace LoteriaMexicana
                 };
                 pnlCarton.Controls.Add(lblTabla);
 
+
+
+
                 for (int f = 0; f < Carton.FILAS; f++)
                     for (int c = 0; c < Carton.COLUMNAS; c++)
                     {
