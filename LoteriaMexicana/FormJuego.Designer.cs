@@ -304,8 +304,7 @@ namespace LoteriaMexicana
             // pnlCartones
             // 
             this.pnlCartones.AutoScroll = true;
-            this.pnlCartones.BackColor = System.Drawing.Color.Peru;
-            this.pnlCartones.BackgroundImage = global::LoteriaMexicana.Properties.Resources.fondojuego;
+            this.pnlCartones.BackColor = System.Drawing.Color.Tan;
             this.pnlCartones.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlCartones.Location = new System.Drawing.Point(250, 41);
             this.pnlCartones.Name = "pnlCartones";

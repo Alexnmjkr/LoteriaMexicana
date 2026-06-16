@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Windows.Forms;
 
 namespace LoteriaMexicana
 {
@@ -47,7 +46,7 @@ namespace LoteriaMexicana
             // lblTitulo
             // 
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblTitulo.Location = new System.Drawing.Point(202, 9);
+            this.lblTitulo.Location = new System.Drawing.Point(10, 10);
             this.lblTitulo.Name = "lblTitulo";
             this.lblTitulo.Size = new System.Drawing.Size(380, 35);
             this.lblTitulo.TabIndex = 0;
@@ -142,7 +141,7 @@ namespace LoteriaMexicana
             this.btnDisenarCarta.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDisenarCarta.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnDisenarCarta.ForeColor = System.Drawing.Color.White;
-            this.btnDisenarCarta.Location = new System.Drawing.Point(402, 96);
+            this.btnDisenarCarta.Location = new System.Drawing.Point(10, 340);
             this.btnDisenarCarta.Name = "btnDisenarCarta";
             this.btnDisenarCarta.Size = new System.Drawing.Size(185, 30);
             this.btnDisenarCarta.TabIndex = 10;
@@ -154,7 +153,7 @@ namespace LoteriaMexicana
             // 
             this.btnVolver.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVolver.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnVolver.Location = new System.Drawing.Point(592, 96);
+            this.btnVolver.Location = new System.Drawing.Point(200, 340);
             this.btnVolver.Name = "btnVolver";
             this.btnVolver.Size = new System.Drawing.Size(185, 30);
             this.btnVolver.TabIndex = 11;
@@ -172,7 +171,7 @@ namespace LoteriaMexicana
             this.panelHost.Controls.Add(this.lblTablas);
             this.panelHost.Controls.Add(this.nudTablas);
             this.panelHost.Controls.Add(this.btnIniciar);
-            this.panelHost.Location = new System.Drawing.Point(402, 136);
+            this.panelHost.Location = new System.Drawing.Point(10, 380);
             this.panelHost.Name = "panelHost";
             this.panelHost.Size = new System.Drawing.Size(375, 200);
             this.panelHost.TabIndex = 12;
@@ -271,7 +270,7 @@ namespace LoteriaMexicana
             this.panelCliente.Controls.Add(this.lblIPClienteLbl);
             this.panelCliente.Controls.Add(this.txtIP);
             this.panelCliente.Controls.Add(this.btnConectar);
-            this.panelCliente.Location = new System.Drawing.Point(402, 136);
+            this.panelCliente.Location = new System.Drawing.Point(10, 380);
             this.panelCliente.Name = "panelCliente";
             this.panelCliente.Size = new System.Drawing.Size(375, 100);
             this.panelCliente.TabIndex = 13;
@@ -314,7 +313,7 @@ namespace LoteriaMexicana
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(243)))), ((int)(((byte)(205)))));
-            this.ClientSize = new System.Drawing.Size(793, 374);
+            this.ClientSize = new System.Drawing.Size(672, 617);
             this.Controls.Add(this.lblTitulo);
             this.Controls.Add(this.lblTuNombre);
             this.Controls.Add(this.lblJugadoresLbl);
@@ -343,11 +342,6 @@ namespace LoteriaMexicana
             this.ResumeLayout(false);
             this.PerformLayout();
 
-        }
-
-        private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
-        {
-            throw new NotImplementedException();
         }
 
         private void btnDisenarCarta_Click(object sender, EventArgs e)

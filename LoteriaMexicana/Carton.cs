@@ -172,13 +172,18 @@ namespace LoteriaMexicana
                 if (ruta != null && File.Exists(ruta))
                 {
                     using (var img = Image.FromFile(ruta))
-                        btn.Image = new Bitmap(img, new Size(52, 55));
+                    {
+                        // Tamaño dinámico según el botón, cuadrado y centrado
+                        int imgSize = Math.Min(btn.Width, btn.Height) - 18;
+                        imgSize = Math.Max(imgSize, 20); // mínimo 20px
+                        btn.Image = new Bitmap(img, new Size(imgSize, imgSize));
+                    }
 
-                    btn.ImageAlign = ContentAlignment.MiddleCenter;
+                    btn.ImageAlign = ContentAlignment.TopCenter;  // ← TopCenter no MiddleCenter
                     btn.TextAlign = ContentAlignment.BottomCenter;
                     btn.TextImageRelation = TextImageRelation.ImageAboveText;
                     btn.Text = carta.Nombre;
-                    btn.Padding = new Padding(0, 2, 0, 0);
+                    btn.Padding = new Padding(0, 2, 0, 2);
                 }
                 else
                 {

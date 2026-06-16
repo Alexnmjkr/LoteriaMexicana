@@ -1,9 +1,4 @@
-﻿// FormSala.cs — Sala de espera multijugador
-// FIXES:
-//   - Acepta _numTablas y lo pasa a FormJuegoRed (máx. 6)
-//   - Bug del campo "i" (era un campo de clase, usaba índice 0 siempre en el loop)
-//   - Bug del constructor sin conectar (OnFormClosing estaba desconectado)
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -19,10 +14,7 @@ namespace LoteriaMexicana
         private string _nombreLocal;
         private List<ModoGanar> _modos;
         private bool _dobles;
-        private int _numTablas;   // FIX: campo para pasar a FormJuegoRed
-        private Panel panelConectar;
-        private Label lblIP;
-        private TextBox txtChat;
+        private int _numTablas;
 
         public FormSala(string nombre, List<ModoGanar> modos, bool dobles, bool esHost, int numTablas = 1)
         {
@@ -31,7 +23,7 @@ namespace LoteriaMexicana
             _modos = modos;
             _dobles = dobles;
             _esHost = esHost;
-            _numTablas = Math.Max(1, Math.Min(6, numTablas));   // clampeado 1-6
+            _numTablas = Math.Max(1, Math.Min(6, numTablas));
         }
 
         private void FormSala_Load(object sender, EventArgs e)
@@ -40,7 +32,8 @@ namespace LoteriaMexicana
             BackColor = Color.FromArgb(255, 243, 205);
             lblTuNombre.Text = "Tu nombre: " + _nombreLocal;
             btnIniciar.Visible = _esHost;
-            panelConectar.Visible = !_esHost;
+            panelHost.Visible = _esHost;
+            panelCliente.Visible = !_esHost;
 
             if (_esHost)
                 IniciarComoHost();
@@ -64,7 +57,7 @@ namespace LoteriaMexicana
 
             _servidor.Iniciar();
             string ip = _servidor.ObtenerIPLocal();
-            lblIP.Text = $"Tu IP: {ip}:7777  ← comparte con los demás";
+            lblIPHost.Text = $"Tu IP: {ip}:7777  ← comparte con los demás";
             Log("Servidor iniciado. Esperando jugadores...");
             RefrescarLista();
         }
@@ -110,7 +103,6 @@ namespace LoteriaMexicana
         // ── INICIAR JUEGO (solo host) ─────────────────────────────────────
         private void btnIniciar_Click(object sender, EventArgs e)
         {
-            // Modo aleatorio opcional
             if (chkModoAleatorio.Checked)
             {
                 var todosLosModos = Enum.GetValues(typeof(ModoGanar)).Cast<ModoGanar>().ToList();
@@ -124,7 +116,6 @@ namespace LoteriaMexicana
             var todosJugadores = new List<string> { _nombreLocal };
             todosJugadores.AddRange(nombresClientes);
 
-            // Crear gestor y repartir cartones (uno por jugador, no por tabla)
             var gestor = new GestorJuego(_modos, _dobles);
             var cartones = new List<Carton>();
             foreach (var nombre in todosJugadores)
@@ -134,10 +125,7 @@ namespace LoteriaMexicana
                 cartones.Add(jug.Carton);
             }
 
-            // Construir datos para cada cliente
             var datosClientes = new List<DatosIniciarJuego>();
-
-            // FIX: índice 0 para el host (antes usaba campo "i" que valía 0 siempre pero era confuso)
             datosClientes.Add(new DatosIniciarJuego
             {
                 Modos = _modos,
@@ -146,7 +134,6 @@ namespace LoteriaMexicana
                 TodosJugadores = todosJugadores
             });
 
-            // FIX: loop correcto desde 1, usando variable local "i" (no campo de clase)
             for (int i = 1; i < todosJugadores.Count; i++)
             {
                 datosClientes.Add(new DatosIniciarJuego
@@ -160,7 +147,6 @@ namespace LoteriaMexicana
 
             _servidor.EnviarInicioJuego(datosClientes);
 
-            // FIX: pasar _numTablas al formulario del host
             var formJuego = new FormJuegoRed(
                 _nombreLocal, _modos, _dobles,
                 cartones[0], gestor, _servidor, null, todosJugadores, _numTablas);
@@ -185,7 +171,6 @@ namespace LoteriaMexicana
             var listaCartas = datos.Carton.IdsCartas.Select(id => mapaCartas[id]).ToList();
             var carton = new Carton(datos.Carton.NombreJugador, listaCartas);
 
-            // El cliente siempre tiene 1 tabla (su propio cartón)
             var formJuego = new FormJuegoRed(
                 _nombreLocal, datos.Modos, datos.Dobles,
                 carton, null, null, _cliente, datos.TodosJugadores, 1);
@@ -200,17 +185,17 @@ namespace LoteriaMexicana
             }
         }
 
-        // ── Chat desde sala ───────────────────────────────────────────────
+        // ── Chat ──────────────────────────────────────────────────────────
         private void btnEnviarChat_Click(object sender, EventArgs e)
         {
-            string texto = txtChat.Text.Trim();
+            string texto = txtChatInput.Text.Trim();
             if (string.IsNullOrEmpty(texto)) return;
             _cliente?.EnviarChat(texto);
             Log($"💬 Tú: {texto}");
-            txtChat.Clear();
+            txtChatInput.Clear();
         }
 
-        private void txtChat_KeyDown(object sender, KeyEventArgs e)
+        private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter) btnEnviarChat_Click(sender, e);
         }
@@ -243,8 +228,6 @@ namespace LoteriaMexicana
             this.Close();
         }
 
-        // FIX: OnFormClosing con override correcto (antes tenía 0 referencias porque
-        // el método no estaba conectado al evento; override garantiza que siempre se llama)
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             _servidor?.Detener();

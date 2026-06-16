@@ -46,20 +46,23 @@ namespace LoteriaMexicana
         {
             _historialCartas.Clear();
             if (flpHistorial != null) flpHistorial.Controls.Clear();
+
             _gestor = new GestorJuego(_modos, _dobles);
             _bots = new List<JugadorBot>();
             _cartones = new List<Carton>();
             _humano = new JugadorHumano(_nombreJugador);
             _gestor.AgregarJugador(_humano, _cartasDobles);
 
-            // Agregar tablas extra del humano
+            // Tabla 0: cartón del humano — solo UNA vez
+            _cartones.Add(_humano.Carton);
+
+            // Tablas extra 1..N
             for (int t = 1; t < _numTablas; t++)
             {
-                var extra = new Carton(_nombreJugador,
-                    ObtenerSeleccionAleatoria(_gestor.Mazo, 25, _cartones));
+                var seleccion = ObtenerSeleccionAleatoria(_gestor.Mazo, 25, _cartones);
+                var extra = new Carton(_nombreJugador + $"_{t + 1}", seleccion);
                 _cartones.Add(extra);
             }
-            _cartones.Insert(0, _humano.Carton);
 
             // Bots
             string[] nombresBots = { "Bot Rosa", "Bot Azul", "Bot Verde" };
@@ -71,11 +74,13 @@ namespace LoteriaMexicana
                 _bots.Add(bot);
             }
 
-            // Timer del gritón
             _timerGriton = new System.Windows.Forms.Timer();
             _timerGriton.Interval = _velocidad;
             _timerGriton.Tick += TimerGriton_Tick;
             _pausado = true;
+
+            // Sincronizar _numTablas con los cartones reales
+            _numTablas = _cartones.Count;
 
             DibujarTodosLosCartones(GetButtons());
             ActualizarInfoBots();
@@ -141,11 +146,12 @@ namespace LoteriaMexicana
             int cols = _numTablas == 1 ? 1 : _numTablas <= 4 ? 2 : 3;
             int rows = (int)Math.Ceiling(_numTablas / (double)cols);
 
-            // ← Primero ajustar layout y tamaño de ventana
             AjustarLayoutSegunTablas(cols, rows, anchoCarton, altoCarton);
 
-            // ← Luego dibujar los botones con posiciones relativas al panel
-            for (int t = 0; t < _numTablas; t++)
+            // Usar _cartones.Count en vez de _numTablas para evitar index out of range
+            int totalTablas = Math.Min(_numTablas, _cartones.Count);
+
+            for (int t = 0; t < totalTablas; t++)
             {
                 int col = t % cols;
                 int row = t / cols;
@@ -172,17 +178,18 @@ namespace LoteriaMexicana
                         var btn = new Button
                         {
                             Size = new Size(btnSize, btnSize),
-                            Location = new Point(ox + c * (btnSize + margen),
-                            oy + 20 + f * (btnSize + margen)),
+                            Location = new Point(
+                                ox + c * (btnSize + margen),
+                                oy + 20 + f * (btnSize + margen)),
                             Tag = new int[] { t, f, c },
                             FlatStyle = FlatStyle.Flat,
                             BackColor = Color.White,
                             Font = new Font("Segoe UI", btnSize > 55 ? 6F : 5F),
                             Text = carta.Nombre,
                             TextImageRelation = TextImageRelation.ImageAboveText,
-                            ImageAlign = ContentAlignment.TopCenter,   // ← cambia MiddleCenter a TopCenter
+                            ImageAlign = ContentAlignment.TopCenter,
                             TextAlign = ContentAlignment.BottomCenter,
-                            Padding = new Padding(0, 2, 0, 0)       // ← deja igual
+                            Padding = new Padding(0, 2, 0, 0)
                         };
                         btn.FlatAppearance.BorderColor = Color.FromArgb(180, 30, 30);
                         btn.FlatAppearance.BorderSize = 2;
@@ -192,6 +199,9 @@ namespace LoteriaMexicana
                         _botonesCarton[t][f, c] = btn;
                     }
             }
+
+            pnlCartones.PerformLayout();
+            pnlCartones.Invalidate(true);
         }
 
         ///
@@ -663,6 +673,7 @@ namespace LoteriaMexicana
         private void FormJuego_Load(object sender, EventArgs e)
         {
             pnlCartones.Controls.Clear();
+            pnlCartones.Size = new Size(10, 10);
         }
 
         private void flowLayoutPanel1_Paint(object sender, PaintEventArgs e)
