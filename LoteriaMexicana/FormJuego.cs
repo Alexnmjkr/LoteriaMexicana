@@ -24,6 +24,7 @@ namespace LoteriaMexicana
         private bool _pausado;
         private int _velocidad = 3000;
         private List<Carta> _historialCartas = new List<Carta>(); // ← solo UNA lista
+        private bool _cartasDobles;
         private readonly string _carpetaGuardados = "cartones_guardados";
 
         public FormJuego(string nombreJugador, List<ModoGanar> modos,
@@ -48,7 +49,7 @@ namespace LoteriaMexicana
             _bots = new List<JugadorBot>();
             _cartones = new List<Carton>();
             _humano = new JugadorHumano(_nombreJugador);
-            _gestor.AgregarJugador(_humano, _cartones);
+            _gestor.AgregarJugador(_humano, _cartasDobles);
 
             // Agregar tablas extra del humano
             for (int t = 1; t < _numTablas; t++)

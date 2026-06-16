@@ -52,6 +52,7 @@ namespace LoteriaMexicana
         public DatosCarton Carton { get; set; }
         public DatosCarton Carton2 { get; set; }
         public List<string> TodosJugadores { get; set; }
+        public bool CartasDobles { get; internal set; }
     }
 
     public class DatosCarton

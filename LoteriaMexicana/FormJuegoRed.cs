@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace LoteriaMexicana
 {
@@ -29,7 +30,7 @@ namespace LoteriaMexicana
         private readonly string _carpetaGuardados = "cartones_guardados";
         private readonly int _numTablas;
         private Carta _cartaActual;
-
+        private int oy;
         private const int MAX_TABLAS = 6;
 
         public FormJuegoRed(
@@ -47,13 +48,17 @@ namespace LoteriaMexicana
             _cliente = cliente;
             _esHost = servidor != null;
             _todosJugadores = todosJugadores ?? new List<string>();
-            _cartones = new List<Carton> { carton };
+            _cartones = new List<Carton>();
+            if (carton != null) _cartones.Add(carton);
 
             if (_numTablas > 1 && _gestor != null)
             {
-                var jugadorExtra = new JugadorHumano(_nombreLocal + "_2");
-                _gestor.AgregarJugador(jugadorExtra, _cartones);
-                _cartones.Add(jugadorExtra.Carton);
+                for (int i = 1; i < numTablas && i < MAX_TABLAS; i++)
+                {
+                    var jugadorExtra = new JugadorHumano(_nombreLocal + $"_{i + 1}");
+                    _gestor.AgregarJugador(jugadorExtra, _cartones);
+                    _cartones.Add(jugadorExtra.Carton);
+                }
             }
         }
 
@@ -112,6 +117,10 @@ namespace LoteriaMexicana
             }
         }
 
+        private void ActualizarListaJugadores()
+        {
+        }
+
         private void AgregarTablaDesdeDatos(DatosCarton datos)
         {
             throw new NotImplementedException();
@@ -147,44 +156,64 @@ namespace LoteriaMexicana
             throw new NotImplementedException();
         }
 
-        private void ActualizarListaJugadores()
-        {
-            throw new NotImplementedException();
-        }
-
         // ── Dibujar cartón ────────────────────────────────────────────────
         private void DibujarCarton()
         {
+            // Limpiar y preparar un FlowLayoutPanel dentro de pnlCarton para que las tablas se agrupen y hagan wrap automáticamente
             pnlCarton.Controls.Clear();
+
+            var fl = new FlowLayoutPanel
+            {
+                Location = new Point(0, 0),
+                Size = pnlCarton.ClientSize,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                AutoScroll = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = pnlCarton.BackColor
+            };
+            pnlCarton.Controls.Add(fl);
+
             _botones = new Button[_cartones.Count, Carton.FILAS, Carton.COLUMNAS];
-            int btnSize = 70, margen = 4;
-            int anchoCarton = Carton.COLUMNAS * (btnSize + margen) + 10;
-            int altoCarton = Carton.FILAS * (btnSize + margen) + 30;
+            int btnSize = 70, margen = 6;
+            int maxCols = Math.Min(3, _cartones.Count); // Hasta 3 columnas por fila
+            int anchoCarton = Carton.COLUMNAS * (btnSize + margen) + 20;
+            int altoCarton = Carton.FILAS * (btnSize + margen) + 36;
+
+            fl.SuspendLayout();
 
             for (int t = 0; t < _cartones.Count; t++)
             {
-                int ox = 10 + t * (anchoCarton + 10);
-                int oy = 10;
+                // Panel contenedor por cartón (tiene su propio layout absoluto para mantener la apariencia)
+                var panelCarton = new Panel
+                {
+                    Size = new Size(anchoCarton, altoCarton),
+                    Margin = new Padding(8),
+                    BackColor = Color.Transparent
+                };
+                fl.Controls.Add(panelCarton);
 
                 var lblTabla = new Label
                 {
-                    AutoSize = true,
+                    AutoSize = false,
                     Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(180, 30, 30),
-                    Location = new Point(ox, oy),
+                    Location = new Point(4, 0),
+                    Size = new Size(anchoCarton - 8, 18),
                     Text = $"Tabla {t + 1}"
                 };
-                pnlCarton.Controls.Add(lblTabla);
+                panelCarton.Controls.Add(lblTabla);
 
+                // Posicionar botones dentro del panelCarton
                 for (int f = 0; f < Carton.FILAS; f++)
+                {
                     for (int c = 0; c < Carton.COLUMNAS; c++)
                     {
                         var carta = _cartones[t].Celdas[f, c];
                         var btn = new Button
                         {
                             Size = new Size(btnSize, btnSize),
-                            Location = new Point(ox + c * (btnSize + margen),
-                                                          oy + 20 + f * (btnSize + margen)),
+                            Location = new Point(6 + c * (btnSize + margen), 20 + f * (btnSize + margen)),
                             Tag = new int[] { t, f, c },
                             FlatStyle = FlatStyle.Flat,
                             BackColor = Color.White,
@@ -198,16 +227,18 @@ namespace LoteriaMexicana
                         btn.FlatAppearance.BorderSize = 2;
                         btn.FlatAppearance.MouseDownBackColor = Color.Transparent;
                         btn.FlatAppearance.MouseOverBackColor = Color.Transparent;
+
                         _cartones[t].CargarImagenBoton(btn, carta);
                         btn.Click += BtnCarta_Click;
-                        pnlCarton.Controls.Add(btn);
+                        panelCarton.Controls.Add(btn);
                         _botones[t, f, c] = btn;
                     }
+                }
             }
 
-            pnlCarton.Size = new Size(
-                _cartones.Count * (anchoCarton + 10) + 10,
-                altoCarton + 20);
+            fl.ResumeLayout();
+            // Ajuste final: si el tamaño del panel cambia en tiempo de ejecución, mantiene scroll
+            pnlCarton.Resize += (s, e) => fl.Size = pnlCarton.ClientSize;
         }
 
         // ── Click en carta ────────────────────────────────────────────────
@@ -248,7 +279,7 @@ namespace LoteriaMexicana
         // ── HOST: sacar carta ─────────────────────────────────────────────
         private bool SacarSiguienteCarta()
         {
-            if (_gestor.JuegoTerminado) return false;
+            if (_gestor == null || _gestor.JuegoTerminado) return false;
             if (!_gestor.HayCartasRestantes)
             {
                 MessageBox.Show("¡Se acabaron todas las cartas!\nNadie ganó esta vez.",

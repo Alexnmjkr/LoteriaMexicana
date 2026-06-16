@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Windows.Forms;
 
 namespace LoteriaMexicana
@@ -32,6 +33,7 @@ namespace LoteriaMexicana
             this.btnCambiarModo = new System.Windows.Forms.Button();
             this.btnGuardarCarton = new System.Windows.Forms.Button();
             this.btnCargarCarton = new System.Windows.Forms.Button();
+            this.btnCrearTabla = new System.Windows.Forms.Button();
             this.btnMenu = new System.Windows.Forms.Button();
             this.lstJugadores = new System.Windows.Forms.ListBox();
             this.lstChat = new System.Windows.Forms.ListBox();
@@ -257,13 +259,27 @@ namespace LoteriaMexicana
             this.btnCargarCarton.UseVisualStyleBackColor = false;
             this.btnCargarCarton.Click += new System.EventHandler(this.btnCargarCarton_Click);
             // 
+            // btnCrearTabla
+            // 
+            this.btnCrearTabla.BackColor = System.Drawing.Color.MidnightBlue;
+            this.btnCrearTabla.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCrearTabla.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCrearTabla.ForeColor = System.Drawing.Color.White;
+            this.btnCrearTabla.Location = new System.Drawing.Point(807, 282);
+            this.btnCrearTabla.Name = "btnCrearTabla";
+            this.btnCrearTabla.Size = new System.Drawing.Size(160, 35);
+            this.btnCrearTabla.TabIndex = 21;
+            this.btnCrearTabla.Text = "Crear Tabla (Personalizada)";
+            this.btnCrearTabla.UseVisualStyleBackColor = false;
+            this.btnCrearTabla.Click += new System.EventHandler(this.btnCrearTabla_Click);
+            // 
             // btnMenu
             // 
             this.btnMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(139)))), ((int)(((byte)(90)))), ((int)(((byte)(43)))));
             this.btnMenu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnMenu.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnMenu.ForeColor = System.Drawing.Color.White;
-            this.btnMenu.Location = new System.Drawing.Point(807, 279);
+            this.btnMenu.Location = new System.Drawing.Point(807, 320);
             this.btnMenu.Name = "btnMenu";
             this.btnMenu.Size = new System.Drawing.Size(160, 35);
             this.btnMenu.TabIndex = 20;
@@ -431,6 +447,7 @@ namespace LoteriaMexicana
             this.Controls.Add(this.btnCambiarModo);
             this.Controls.Add(this.btnGuardarCarton);
             this.Controls.Add(this.btnCargarCarton);
+            this.Controls.Add(this.btnCrearTabla);
             this.Controls.Add(this.btnMenu);
             this.Controls.Add(this.pictureBox2);
             this.Controls.Add(this.pictureBox3);
@@ -452,6 +469,12 @@ namespace LoteriaMexicana
             this.ResumeLayout(false);
             this.PerformLayout();
 
+        }
+
+        private void btnCrearTabla_Click(object sender, EventArgs e)
+        {
+            var form = new FormDisenarCarta();
+            form.ShowDialog(this);
         }
 
         private void txtChatInput_KeyDown(object sender, KeyEventArgs e)
@@ -481,7 +504,11 @@ namespace LoteriaMexicana
 
         private void btnGuardarCarton_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            string nombre = _nombreLocal + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            string safe = string.Concat(nombre.Split(Path.GetInvalidFileNameChars()));
+            string ruta = Path.Combine(_carpetaGuardados, safe + ".json");
+            _cartones[0].GuardarJson(ruta);
+            MessageBox.Show($"Cartón guardado: {safe}", "Guardado");
         }
 
         private void btnGane_Click(object sender, EventArgs e)
@@ -496,7 +523,18 @@ namespace LoteriaMexicana
 
         private void btnCargarCarton_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            using (var dlg = new OpenFileDialog())
+            {
+                dlg.InitialDirectory = Path.GetFullPath(_carpetaGuardados);
+                dlg.Filter = "JSON|*.json";
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    var gestorTemp = new GestorJuego(_modos[0], _dobles);
+                    var carton = Carton.CargarJson(dlg.FileName, gestorTemp.Mazo);
+                    if (carton != null) { _cartones[0] = carton; DibujarCarton(); }
+                    else MessageBox.Show("No se pudo cargar el cartón.", "Error");
+                }
+            }
         }
 
         private void btnSiguienteCarta_Click(object sender, EventArgs e)
@@ -506,7 +544,19 @@ namespace LoteriaMexicana
 
         private void btnCambiarModo_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            _timerGriton?.Stop();
+            _pausado = true;
+            if (_esHost) btnPausar.Text = "▶ Reanudar";
+
+            var form = new FormCambiarModo(_modos, _dobles);
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                _modos = form.ModosSeleccionados;
+                _dobles = form.Dobles;
+                var dm = new DatosModo { Modos = _modos, Dobles = _dobles };
+                if (_esHost) { _servidor.BroadcastModo(dm); AplicarCambioModo(dm, _nombreLocal); }
+                else { _cliente.EnviarCambioModo(_modos, _dobles); AplicarCambioModo(dm, _nombreLocal); }
+            }
         }
 
         private System.Windows.Forms.PictureBox picCartaActual;
@@ -526,6 +576,7 @@ namespace LoteriaMexicana
         private System.Windows.Forms.Button btnCambiarModo;
         private System.Windows.Forms.Button btnGuardarCarton;
         private System.Windows.Forms.Button btnCargarCarton;
+        private System.Windows.Forms.Button btnCrearTabla;
         private System.Windows.Forms.Button btnMenu;
         private System.Windows.Forms.ListBox lstJugadores;
         private System.Windows.Forms.ListBox lstChat;

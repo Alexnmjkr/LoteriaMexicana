@@ -10,9 +10,10 @@ namespace LoteriaMexicana
 {
     public class Carton
     {
-        private Carta[,] _celdas;    // 4 filas x 5 columnas
+        private Carta[,] _celdas;    // 5 filas x 5 columnas
         private bool[,] _marcadas;
         private string _nombreJugador;
+        private List<Carta> cartas;
 
         public Carta[,] Celdas { get { return _celdas; } }
         public bool[,] Marcadas { get { return _marcadas; } }
@@ -21,7 +22,7 @@ namespace LoteriaMexicana
         public const int FILAS = 5;
         public const int COLUMNAS = 5;
 
-        public Carton(string nombreJugador, List<Carta> cartasSeleccionadas)
+        public Carton(string nombreJugador, List<Carta> cartasSeleccionadas, bool v)
         {
             _nombreJugador = nombreJugador;
             _celdas = new Carta[FILAS, COLUMNAS];
@@ -45,6 +46,25 @@ namespace LoteriaMexicana
             _nombreJugador = nombreJugador;
             _celdas = new Carta[FILAS, COLUMNAS];
             _marcadas = new bool[FILAS, COLUMNAS];
+        }
+
+        // Constructor reparado: inicializa _celdas y _marcadas y rellena con las 25 cartas
+        public Carton(string nombreJugador, List<Carta> cartas)
+        {
+            if (cartas == null) throw new ArgumentNullException(nameof(cartas));
+            if (cartas.Count < FILAS * COLUMNAS)
+                throw new ArgumentException($"Se requieren {FILAS * COLUMNAS} cartas para crear un cartón.", nameof(cartas));
+
+            _nombreJugador = nombreJugador;
+            _celdas = new Carta[FILAS, COLUMNAS];
+            _marcadas = new bool[FILAS, COLUMNAS];
+
+            // Copia las primeras 25 cartas (si vienen más) y las coloca en orden fila-por-fila
+            this.cartas = new List<Carta>(cartas);
+            int idx = 0;
+            for (int f = 0; f < FILAS; f++)
+                for (int c = 0; c < COLUMNAS; c++)
+                    _celdas[f, c] = this.cartas[idx++];
         }
 
         public void Marcar(int id)

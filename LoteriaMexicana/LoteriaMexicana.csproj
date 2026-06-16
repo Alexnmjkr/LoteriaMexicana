@@ -104,11 +104,11 @@
     <Compile Include="FormCambiarModo.Designer.cs">
       <DependentUpon>FormCambiarModo.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormCrearCarton.cs">
+    <Compile Include="FormDisenarCarta.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FormCrearCarton.Designer.cs">
-      <DependentUpon>FormCrearCarton.cs</DependentUpon>
+    <Compile Include="FormDisenarCarta.Designer.cs">
+      <DependentUpon>FormDisenarCarta.cs</DependentUpon>
     </Compile>
     <Compile Include="FormInicio.cs">
       <SubType>Form</SubType>
@@ -146,6 +146,7 @@
     <Compile Include="Jugador.cs" />
     <Compile Include="JugadorBot.cs" />
     <Compile Include="JugadorHumano.cs" />
+    <Compile Include="Jugar.cs" />
     <Compile Include="MensajeRed.cs" />
     <Compile Include="Microsoft\VisualBasic\Interaction.cs" />
     <Compile Include="ModoGanar.cs" />
@@ -163,9 +164,6 @@
     <Compile Include="WMPLib\WindowsMediaPlayer.cs" />
     <EmbeddedResource Include="FormCambiarModo.resx">
       <DependentUpon>FormCambiarModo.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormCrearCarton.resx">
-      <DependentUpon>FormCrearCarton.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormInicio.resx">
       <DependentUpon>FormInicio.cs</DependentUpon>

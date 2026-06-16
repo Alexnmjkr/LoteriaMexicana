@@ -14,6 +14,7 @@ namespace LoteriaMexicana
         private List<ModoGanar> _modos;
         private bool _juegoTerminado;
         private bool _dobles;
+        private ModoGanar modoGanar;
 
         public List<Carta> Mazo { get { return _mazo; } }
         public List<Jugador> Jugadores { get { return _jugadores; } }
@@ -24,9 +25,10 @@ namespace LoteriaMexicana
         public int CartasRestantes { get { return _mazoBarajado.Count - _indiceActual; } }
         public Carta CartaActual { get { return _indiceActual < _mazoBarajado.Count ? _mazoBarajado[_indiceActual] : null; } }
 
+        // Constructor principal (lista de modos)
         public GestorJuego(List<ModoGanar> modos, bool dobles = false)
         {
-            _modos = modos;
+            _modos = modos ?? new List<ModoGanar> { ModoGanar.Linea };
             _dobles = dobles;
             _juegoTerminado = false;
             _cartasReveladas = new List<int>();
@@ -35,6 +37,12 @@ namespace LoteriaMexicana
             _mazoBarajado = Barajar(_mazo);
             if (_dobles) _mazoBarajado.AddRange(Barajar(_mazo));
             _indiceActual = 0;
+        }
+
+        // Conveniencia: constructor con un solo modo
+        public GestorJuego(ModoGanar modoGanar, bool dobles)
+            : this(new List<ModoGanar> { modoGanar }, dobles)
+        {
         }
 
         private List<Carta> CrearMazo()
@@ -71,7 +79,9 @@ namespace LoteriaMexicana
             return copia;
         }
 
-        public bool AgregarJugador(Jugador jugador, List<Carton> cartonesExistentes = null)
+        // Firma usada por la mayor parte del código; lista de modos ya está en el gestor.
+        // cartonesExistentes sirve para evitar crear cartones idénticos en partidas multijugador.
+        public bool AgregarJugador(Jugador jugador, bool cartasDobles = false, List<Carton> cartonesExistentes = null)
         {
             // Verificar nombre único
             foreach (var j in _jugadores)
@@ -86,7 +96,6 @@ namespace LoteriaMexicana
                 var t = seleccion[i]; seleccion[i] = seleccion[j]; seleccion[j] = t;
             }
 
-            // Generar cartón que no sea idéntico a los existentes
             Carton nuevoCarton;
             int intentos = 0;
             do
@@ -96,11 +105,26 @@ namespace LoteriaMexicana
                 if (intentos > 100) break;
             }
             while (cartonesExistentes != null &&
-                   cartonesExistentes.Any(c => c.EsIgualA(nuevoCarton)));
+                cartonesExistentes.Any(c => c != null && c.EsIgualA(nuevoCarton)));
 
             jugador.Carton = nuevoCarton;
             _jugadores.Add(jugador);
             return true;
+        }
+
+        internal bool AgregarJugador(JugadorHumano humano, bool cartasDobles)
+        {
+            return AgregarJugador((Jugador)humano, cartasDobles, null);
+        }
+
+        internal bool AgregarJugador(JugadorHumano humano, List<Carton> cartonesExistentes)
+        {
+            return AgregarJugador((Jugador)humano, false, cartonesExistentes);
+        }
+
+        internal bool AgregarJugador(JugadorBot bot, object value)
+        {
+            return AgregarJugador((Jugador)bot, false, null);
         }
 
         public Carta SiguienteCarta()
