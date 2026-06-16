@@ -53,9 +53,9 @@ namespace LoteriaMexicana
 
             if (_numTablas > 1 && _gestor != null)
             {
-                for (int i = 1; i < numTablas && i < MAX_TABLAS; i++)
+                for (int t = 1; t < _numTablas; t++)
                 {
-                    var jugadorExtra = new JugadorHumano(_nombreLocal + $"_{i + 1}");
+                    var jugadorExtra = new JugadorHumano(_nombreLocal + $"_{t + 1}");
                     _gestor.AgregarJugador(jugadorExtra, _cartones);
                     _cartones.Add(jugadorExtra.Carton);
                 }
@@ -156,90 +156,84 @@ namespace LoteriaMexicana
             throw new NotImplementedException();
         }
 
+        //////////
         // ── Dibujar cartón ────────────────────────────────────────────────
         private void DibujarCarton()
         {
-            // Limpiar y preparar un FlowLayoutPanel dentro de pnlCarton para que las tablas se agrupen y hagan wrap automáticamente
             pnlCarton.Controls.Clear();
-
-            var fl = new FlowLayoutPanel
-            {
-                Location = new Point(0, 0),
-                Size = pnlCarton.ClientSize,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = true,
-                AutoScroll = false,
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-                BackColor = pnlCarton.BackColor
-            };
-            pnlCarton.Controls.Add(fl);
-
             _botones = new Button[_cartones.Count, Carton.FILAS, Carton.COLUMNAS];
-            int btnSize = 70, margen = 6;
-            int maxCols = Math.Min(3, _cartones.Count); // Hasta 3 columnas por fila
-            int anchoCarton = Carton.COLUMNAS * (btnSize + margen) + 20;
-            int altoCarton = Carton.FILAS * (btnSize + margen) + 36;
 
-            fl.SuspendLayout();
+            int btnSize = _cartones.Count <= 2 ? 70 : _cartones.Count <= 4 ? 55 : 44;
+            int margen = _cartones.Count <= 2 ? 4 : 3;
+
+            int anchoCarton = Carton.COLUMNAS * (btnSize + margen) + 10;
+            int altoCarton = Carton.FILAS * (btnSize + margen) + 30;
+
+            int cols = _cartones.Count == 1 ? 1 : _cartones.Count <= 4 ? 2 : 3;
+            int rows = (int)Math.Ceiling(_cartones.Count / (double)cols);
+
+            pnlCarton.Size = new System.Drawing.Size(
+                cols * (anchoCarton + 10) + 10,
+                rows * (altoCarton + 10) + 10);
+
+            // Ajustar picCartaActual según número de tablas
+            if (_cartones.Count >= 5)
+                picCartaActual.Size = new System.Drawing.Size(110, 160);
+            else if (_cartones.Count >= 3)
+                picCartaActual.Size = new System.Drawing.Size(130, 195);
+            else
+                picCartaActual.Size = new System.Drawing.Size(155, 226);
 
             for (int t = 0; t < _cartones.Count; t++)
             {
-                // Panel contenedor por cartón (tiene su propio layout absoluto para mantener la apariencia)
-                var panelCarton = new Panel
-                {
-                    Size = new Size(anchoCarton, altoCarton),
-                    Margin = new Padding(8),
-                    BackColor = Color.Transparent
-                };
-                fl.Controls.Add(panelCarton);
+                int col = t % cols;
+                int row = t / cols;
+                int ox = 10 + col * (anchoCarton + 10);
+                int oy = 10 + row * (altoCarton + 10);
 
                 var lblTabla = new Label
                 {
-                    AutoSize = false,
-                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(180, 30, 30),
-                    Location = new Point(4, 0),
-                    Size = new Size(anchoCarton - 8, 18),
+                    AutoSize = true,
+                    Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold),
+                    ForeColor = System.Drawing.Color.FromArgb(180, 30, 30),
+                    Location = new System.Drawing.Point(ox, oy),
                     Text = $"Tabla {t + 1}"
                 };
-                panelCarton.Controls.Add(lblTabla);
+                pnlCarton.Controls.Add(lblTabla);
 
-                // Posicionar botones dentro del panelCarton
                 for (int f = 0; f < Carton.FILAS; f++)
-                {
                     for (int c = 0; c < Carton.COLUMNAS; c++)
                     {
                         var carta = _cartones[t].Celdas[f, c];
                         var btn = new Button
                         {
-                            Size = new Size(btnSize, btnSize),
-                            Location = new Point(6 + c * (btnSize + margen), 20 + f * (btnSize + margen)),
+                            Size = new System.Drawing.Size(btnSize, btnSize),
+                            Location = new System.Drawing.Point(ox + c * (btnSize + margen),
+                                                                oy + 20 + f * (btnSize + margen)),
                             Tag = new int[] { t, f, c },
                             FlatStyle = FlatStyle.Flat,
-                            BackColor = Color.White,
-                            Font = new Font("Segoe UI", 6F),
+                            BackColor = System.Drawing.Color.White,
+                            Font = new System.Drawing.Font("Segoe UI", btnSize > 55 ? 6F : 5F),
+                            Text = carta.Nombre,
                             TextImageRelation = TextImageRelation.ImageAboveText,
                             ImageAlign = ContentAlignment.MiddleCenter,
                             TextAlign = ContentAlignment.BottomCenter,
                             Padding = new Padding(0, 2, 0, 0)
                         };
-                        btn.FlatAppearance.BorderColor = Color.FromArgb(180, 30, 30);
+                        btn.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(180, 30, 30);
                         btn.FlatAppearance.BorderSize = 2;
-                        btn.FlatAppearance.MouseDownBackColor = Color.Transparent;
-                        btn.FlatAppearance.MouseOverBackColor = Color.Transparent;
-
                         _cartones[t].CargarImagenBoton(btn, carta);
                         btn.Click += BtnCarta_Click;
-                        panelCarton.Controls.Add(btn);
+                        pnlCarton.Controls.Add(btn);
                         _botones[t, f, c] = btn;
                     }
-                }
             }
-
-            fl.ResumeLayout();
-            // Ajuste final: si el tamaño del panel cambia en tiempo de ejecución, mantiene scroll
-            pnlCarton.Resize += (s, e) => fl.Size = pnlCarton.ClientSize;
+            int xDesdeImg = picCartaActual.Right + 8;
+            int espacioPnl = this.ClientSize.Width - 230 - xDesdeImg;
+            int centradoX = xDesdeImg + Math.Max(0, (espacioPnl - pnlCarton.Width) / 2);
+            pnlCarton.Location = new Point(centradoX, pnlCarton.Location.Y);
         }
+        //////////
 
         // ── Click en carta ────────────────────────────────────────────────
         private void BtnCarta_Click(object sender, EventArgs e)

@@ -6,6 +6,8 @@ namespace LoteriaMexicana
 {
     public partial class FormInicio : Form
     {
+        private bool dobles;
+
         public FormInicio()
         {
             InitializeComponent();
@@ -81,7 +83,7 @@ namespace LoteriaMexicana
                 MessageBox.Show("Selecciona al menos un modo.", "Falta modo"); return;
             }
 
-            var sala = new FormSala(nombre, modos, chkDobles.Checked, esHost: true);
+            var sala = new FormSala(nombre, modos, dobles, true, (int)nudTablas.Value);
             sala.Show();
             this.Hide();
         }

@@ -44,7 +44,8 @@ namespace LoteriaMexicana
         // ── Iniciar / Reiniciar ───────────────────────────────────────────
         private void IniciarJuego()
         {
-            if (_numTablas > 2) _numTablas = 2; // ← agrega esta línea
+            _historialCartas.Clear();
+            if (flpHistorial != null) flpHistorial.Controls.Clear();
             _gestor = new GestorJuego(_modos, _dobles);
             _bots = new List<JugadorBot>();
             _cartones = new List<Carton>();
@@ -93,6 +94,8 @@ namespace LoteriaMexicana
             btnSiguienteCarta.Enabled = true;
             btnPausar.Text = "▶ Iniciar Auto";
             lblEstado.Text = "";
+            btnPersonalizarTabla.Visible = true;
+            btnPersonalizarTabla.Enabled = true;
         }
 
         private List<Carta> ObtenerSeleccionAleatoria(List<Carta> mazo, int cantidad,
@@ -129,16 +132,19 @@ namespace LoteriaMexicana
             pnlCartones.Controls.Clear();
             _botonesCarton = botonesCarton;
 
-            int btnSize = 70;
-            int margen = 5;
+            int btnSize = _numTablas <= 2 ? 70 : _numTablas <= 4 ? 55 : 44;
+            int margen = _numTablas <= 2 ? 5 : 3;
+
             int anchoCarton = Carton.COLUMNAS * (btnSize + margen) + 10;
             int altoCarton = Carton.FILAS * (btnSize + margen) + 30;
-            int cols = 2;
+
+            int cols = _numTablas == 1 ? 1 : _numTablas <= 4 ? 2 : 3;
             int rows = (int)Math.Ceiling(_numTablas / (double)cols);
 
-            pnlCartones.Size = new Size(cols * (anchoCarton + 10) + 10,
-                                        rows * (altoCarton + 10) + 10);
+            // ← Primero ajustar layout y tamaño de ventana
+            AjustarLayoutSegunTablas(cols, rows, anchoCarton, altoCarton);
 
+            // ← Luego dibujar los botones con posiciones relativas al panel
             for (int t = 0; t < _numTablas; t++)
             {
                 int col = t % cols;
@@ -146,12 +152,14 @@ namespace LoteriaMexicana
                 int ox = 10 + col * (anchoCarton + 10);
                 int oy = 10 + row * (altoCarton + 10);
 
-                var lblTabla = new Label();
-                lblTabla.AutoSize = true;
-                lblTabla.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-                lblTabla.ForeColor = Color.FromArgb(180, 30, 30);
-                lblTabla.Location = new Point(ox, oy);
-                lblTabla.Text = $"Tabla {t + 1}";
+                var lblTabla = new Label
+                {
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(180, 30, 30),
+                    Location = new Point(ox, oy),
+                    Text = $"Tabla {t + 1}"
+                };
                 pnlCartones.Controls.Add(lblTabla);
 
                 _botonesCarton[t] = new Button[Carton.FILAS, Carton.COLUMNAS];
@@ -161,22 +169,23 @@ namespace LoteriaMexicana
                     for (int c = 0; c < Carton.COLUMNAS; c++)
                     {
                         var carta = carton.Celdas[f, c];
-                        var btn = new Button();
-                        btn.Size = new Size(btnSize, btnSize);
-                        btn.Location = new Point(ox + c * (btnSize + margen),
-                                                 oy + 20 + f * (btnSize + margen));
-                        btn.Tag = new int[] { t, f, c };
-                        btn.FlatStyle = FlatStyle.Flat;
+                        var btn = new Button
+                        {
+                            Size = new Size(btnSize, btnSize),
+                            Location = new Point(ox + c * (btnSize + margen),
+                            oy + 20 + f * (btnSize + margen)),
+                            Tag = new int[] { t, f, c },
+                            FlatStyle = FlatStyle.Flat,
+                            BackColor = Color.White,
+                            Font = new Font("Segoe UI", btnSize > 55 ? 6F : 5F),
+                            Text = carta.Nombre,
+                            TextImageRelation = TextImageRelation.ImageAboveText,
+                            ImageAlign = ContentAlignment.TopCenter,   // ← cambia MiddleCenter a TopCenter
+                            TextAlign = ContentAlignment.BottomCenter,
+                            Padding = new Padding(0, 2, 0, 0)       // ← deja igual
+                        };
                         btn.FlatAppearance.BorderColor = Color.FromArgb(180, 30, 30);
                         btn.FlatAppearance.BorderSize = 2;
-                        btn.BackColor = Color.White;
-                        btn.Font = new Font("Segoe UI", 6F);
-                        btn.Text = carta.Nombre;
-                        btn.TextImageRelation = TextImageRelation.ImageAboveText;
-                        btn.ImageAlign = ContentAlignment.MiddleCenter;  // antes TopCenter
-                        btn.TextAlign = ContentAlignment.BottomCenter;
-                        btn.Padding = new Padding(0, 2, 0, 0);
-
                         carton.CargarImagenBoton(btn, carta);
                         btn.Click += BtnCarta_Click;
                         pnlCartones.Controls.Add(btn);
@@ -184,6 +193,50 @@ namespace LoteriaMexicana
                     }
             }
         }
+
+        ///
+        private void AjustarLayoutSegunTablas(int cols, int rows, int anchoCarton, int altoCarton)
+        {
+            int anchoTotal = cols * (anchoCarton + 10) + 10;
+            int altoTotal = rows * (altoCarton + 10) + 10;
+
+            // Ajustar picCartaActual
+            if (_numTablas >= 5)
+            {
+                picCartaActual.Size = new Size(110, 160);
+                picCartaActual.Location = new Point(12, 24);
+            }
+            else if (_numTablas >= 3)
+            {
+                picCartaActual.Size = new Size(130, 195);
+                picCartaActual.Location = new Point(18, 24);
+            }
+            else
+            {
+                picCartaActual.Size = new Size(155, 226);
+                picCartaActual.Location = new Point(24, 24);
+            }
+
+            // Usar coordenadas reales: panel izquierdo termina ~210, panel derecho empieza ~1100
+            int xInicio = picCartaActual.Right + 10;
+            int xFin = 1100; // donde empieza el panel derecho — ajusta si es diferente
+            int espacioLibre = xFin - xInicio;
+
+            // Centrar horizontalmente
+            int panelX = xInicio + Math.Max(0, (espacioLibre - anchoTotal) / 2);
+            int panelY = 41; // mismo Y que el Designer
+
+            pnlCartones.Location = new Point(panelX, panelY);
+            pnlCartones.Size = new Size(anchoTotal, altoTotal);
+
+            // Expandir ventana si hace falta
+            int anchoNecesario = xFin + 240;
+            int altoNecesario = panelY + altoTotal + 80;
+            this.ClientSize = new Size(
+                Math.Max(this.ClientSize.Width, anchoNecesario),
+                Math.Max(this.ClientSize.Height, altoNecesario));
+        }
+        /// 
 
         // ── Click en carta ────────────────────────────────────────────────
         private void BtnCarta_Click(object sender, EventArgs e)
@@ -609,10 +662,46 @@ namespace LoteriaMexicana
 
         private void FormJuego_Load(object sender, EventArgs e)
         {
-
+            pnlCartones.Controls.Clear();
         }
 
         private void flowLayoutPanel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnPersonalizarTabla_Click(object sender, EventArgs e)
+        {
+            // Solo permitir personalizar antes de empezar
+            if (!_pausado || _historialCartas.Count > 0)
+            {
+                MessageBox.Show("Solo puedes personalizar las tablas antes de iniciar el juego.",
+                    "No disponible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Preguntar cuántas tablas quiere personalizar
+            int tablaIdx = 0;
+            if (_numTablas > 1)
+            {
+                using (var selector = new FormSelectorTabla(_numTablas))
+                {
+                    if (selector.ShowDialog(this) != DialogResult.OK) return;
+                    tablaIdx = selector.TablaSeleccionada;
+                }
+            }
+
+            // Abrir el editor de cartón
+            var form = new FormCrearCarton(_gestor.Mazo, _nombreJugador);
+            if (form.ShowDialog(this) == DialogResult.OK && form.CartonCreado != null)
+            {
+                _cartones[tablaIdx] = form.CartonCreado;
+                DibujarTodosLosCartones(GetButtons());
+                lblEstado.Text = $"Tabla {tablaIdx + 1} personalizada ✓";
+            }
+        }
+
+        private void picCartaActual_Click(object sender, EventArgs e)
         {
 
         }
